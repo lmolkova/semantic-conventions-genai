@@ -1,0 +1,240 @@
+file_format: definition/2
+
+attributes:
+  - key: gen_ai.trajectory.id
+    type: string
+    brief: Identifier of the trajectory, a linear history of steps produced by one agent run.
+    note: Stable across rewinds and retries. Unique within the session, SHOULD be globally unique.
+    examples: ['traj-1']
+    stability: development
+
+  - key: atif.event.id
+    type: string
+    brief: Identifier of the event, unique within the trajectory.
+    note: >
+      Target of rewinds, forks, and compaction ranges; duplicates are dropped. When one native
+      record produces K events, use `<id>#1` ... `<id>#(K-1)` and the bare `<id>` last.
+    examples: ['ev-1', 'a-3#1']
+    stability: development
+
+  - key: atif.event.sequence
+    type: int
+    brief: Monotonic 1-based sequence number of the event within the trajectory.
+    note: Tie-breaker when event timestamps are equal.
+    examples: [1, 42]
+    stability: development
+
+  - key: atif.trajectory.parent.id
+    type: string
+    brief: Identifier of the trajectory this one was derived from.
+    stability: development
+
+  - key: atif.trajectory.parent.reason
+    type:
+      members:
+        - id: subagent
+          value: "subagent"
+          stability: development
+        - id: fork
+          value: "fork"
+          stability: development
+        - id: candidate
+          value: "candidate"
+          stability: development
+        - id: compaction
+          value: "compaction"
+          stability: development
+        - id: continuation
+          value: "continuation"
+          stability: development
+        - id: other
+          value: "other"
+          stability: development
+    brief: Why the trajectory was derived from its parent.
+    stability: development
+
+  - key: atif.trajectory.parent.event.id
+    type: string
+    brief: The last parent event included in this trajectory's context (the fork point).
+    note: Omit when the trajectory starts with fresh context.
+    stability: development
+
+  - key: atif.trajectory.parent.action.id
+    type: string
+    brief: The parent action that spawned this trajectory (e.g. a subagent call).
+    stability: development
+
+  - key: atif.step.source
+    type:
+      members:
+        - id: user
+          value: "user"
+          stability: development
+        - id: agent
+          value: "agent"
+          stability: development
+        - id: system
+          value: "system"
+          stability: development
+    brief: Who produced the step.
+    stability: development
+
+  - key: atif.step.content
+    type: any
+    brief: Ordered message parts of the step.
+    note: >
+      One message (not a list of choices), as a list of OTel GenAI message parts. A
+      `tool_call` part with only `id` marks where the action with that `atif.action.id` was
+      invoked.
+    annotations:
+      type:
+        json_schema: TBD # list of MessagePart (models.py)
+      value:
+        unbounded_size: true
+    examples: ['[{"type": "reasoning", "content": "Run pytest."}, {"type": "text", "content": "Running pytest now."}, {"type": "tool_call", "id": "toolu_01"}]']
+    stability: development
+
+  - key: atif.step.stop_reason
+    type:
+      members:
+        - id: completed
+          value: "completed"
+          stability: development
+        - id: tools
+          value: "tools"
+          stability: development
+        - id: cancelled
+          value: "cancelled"
+          stability: development
+        - id: max_tokens
+          value: "max_tokens"
+          stability: development
+        - id: timed_out
+          value: "timed_out"
+          stability: development
+        - id: errored
+          value: "errored"
+          stability: development
+        - id: refused
+          value: "refused"
+          stability: development
+    brief: Harness-level reason the step ended.
+    note: Unlike `gen_ai.response.finish_reasons`, covers outcomes not reported by the model.
+    stability: development
+
+  - key: atif.step.error
+    type: string
+    brief: Error message when the step failed.
+    stability: development
+
+  - key: atif.compaction.trigger
+    type:
+      members:
+        - id: limit
+          value: "limit"
+          stability: development
+        - id: manual
+          value: "manual"
+          stability: development
+        - id: agent
+          value: "agent"
+          stability: development
+        - id: subagent_handoff
+          value: "subagent_handoff"
+          stability: development
+        - id: pruning
+          value: "pruning"
+          stability: development
+        - id: injection
+          value: "injection"
+          stability: development
+    brief: What triggered context compaction.
+    stability: development
+
+  - key: atif.compaction.summary
+    type: string
+    brief: Summary that replaces the compacted history.
+    annotations:
+      value:
+        unbounded_size: true
+    stability: development
+
+  - key: atif.action.id
+    type: string
+    brief: Identifier of the action, unique within the trajectory.
+    note: When the provider reuses call ids across turns, scope them (e.g. `<turn>-call_1`).
+    examples: ['toolu_01', 'turn-3-call_1']
+    stability: development
+
+  - key: atif.action.type
+    type:
+      members:
+        - id: tool
+          value: "tool"
+          stability: development
+        - id: system
+          value: "system"
+          stability: development
+        - id: user_interaction
+          value: "user_interaction"
+          stability: development
+        - id: policy
+          value: "policy"
+          stability: development
+        - id: internal
+          value: "internal"
+          stability: development
+    brief: The kind of action.
+    stability: development
+
+  - key: atif.action.output
+    type: any
+    brief: Output of the action as a list of message parts (same part schema as `atif.step.content`).
+    note: Recorded on errors too.
+    annotations:
+      type:
+        json_schema: TBD # list of MessagePart (models.py)
+      value:
+        unbounded_size: true
+    examples: ['[{"type": "text", "content": "1 passed in 0.12s"}]']
+    stability: development
+
+  - key: atif.action.task.id
+    type: string
+    brief: Correlates background task launch, poll, input, and completion actions.
+    stability: development
+
+  - key: atif.approval.decision
+    type:
+      members:
+        - id: approved
+          value: "approved"
+          stability: development
+        - id: rejected
+          value: "rejected"
+          stability: development
+        - id: timeout
+          value: "timeout"
+          stability: development
+    brief: Outcome of the approval request for the action.
+    stability: development
+
+  - key: atif.rewind.after_event.id
+    type: string
+    brief: Last event kept on the current path; later events on the old path become a discarded branch.
+    note: Omit to rewind to the beginning of the trajectory.
+    stability: development
+
+  - key: atif.rewind.reason
+    type:
+      members:
+        - id: rewind
+          value: "rewind"
+          brief: Multi-step or user-initiated backtrack.
+          stability: development
+        - id: retry
+          value: "retry"
+          brief: A single agent step is regenerated.
+          stability: development
+    brief: Why the trajectory was rewound.
+    stability: development

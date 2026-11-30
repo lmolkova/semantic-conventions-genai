@@ -1,0 +1,9 @@
+file_format: definition_manifest/2.0
+name: atif
+description: ATIF v2 trajectory events as OpenTelemetry events.
+schema_url: https://harborframework.com/schemas/atif/2.0.0-dev
+stability: development
+dependencies:
+  # Path relative to the repo root (run weaver from there).
+  - schema_url: https://opentelemetry.io/schemas/semconv-genai-dev/0.2.0-unreleased
+    registry_path: ./model

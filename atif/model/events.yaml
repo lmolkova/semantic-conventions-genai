@@ -1,0 +1,246 @@
+file_format: definition/2
+
+attribute_groups:
+  - id: attributes.atif.event
+    visibility: internal
+    attributes:
+      - ref: atif.event.id
+        requirement_level: required
+      - ref: atif.event.sequence
+        requirement_level: recommended
+      - ref: gen_ai.trajectory.id
+        requirement_level: required
+      - ref: gen_ai.conversation.id
+        brief: The ATIF session the trajectory belongs to.
+        requirement_level:
+          conditionally_required: If the trajectory belongs to a session.
+
+  - id: attributes.atif.step
+    visibility: internal
+    attributes:
+      - ref: atif.step.source
+        requirement_level: required
+      - ref: gen_ai.agent.name
+        brief: The agent that produced the step.
+        requirement_level: recommended
+      - ref: gen_ai.response.id
+        brief: Provider inference id (ATIF `response_id`), copied to the step.
+        requirement_level:
+          recommended: If `atif.step.source` is `agent`.
+
+  - id: attributes.atif.usage
+    visibility: internal
+    attributes:
+      - ref: gen_ai.usage.input_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.output_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.cache_read.input_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.cache_write.input_tokens
+        requirement_level: recommended
+      - ref: gen_ai.usage.reasoning.output_tokens
+        requirement_level: recommended
+
+events:
+  - name: atif.trajectory.start
+    requirement_level: recommended
+    brief: A trajectory was created.
+    note: >
+      SHOULD be emitted once per trajectory, before its other events. Severity INFO (9).
+    stability: development
+    entity_associations:
+      - "gen_ai.main_agent"
+    attributes:
+      - ref_group: attributes.atif.event
+      - ref: atif.trajectory.parent.id
+        requirement_level:
+          conditionally_required: If the trajectory has a parent.
+      - ref: atif.trajectory.parent.reason
+        requirement_level:
+          conditionally_required: If `atif.trajectory.parent.id` is set.
+      - ref: atif.trajectory.parent.event.id
+        requirement_level:
+          conditionally_required: If the trajectory continues the parent's context.
+      - ref: atif.trajectory.parent.action.id
+        requirement_level:
+          conditionally_required: If an action in the parent spawned the trajectory.
+      - ref: gen_ai.agent.name
+        brief: Name of the agent harness or subagent.
+        requirement_level: recommended
+      - ref: gen_ai.request.model
+        brief: Default model of the agent.
+        requirement_level: recommended
+
+  - name: atif.trajectory.rewind
+    requirement_level: recommended
+    brief: The trajectory was rewound or a step is retried.
+    note: >
+      The trajectory id does not change. Events after `atif.rewind.after_event.id` on the current
+      path become a discarded child trajectory; following events continue from that position.
+      Severity INFO (9).
+    stability: development
+    entity_associations:
+      - "gen_ai.main_agent"
+    attributes:
+      - ref_group: attributes.atif.event
+      - ref: atif.rewind.after_event.id
+        requirement_level:
+          conditionally_required: Unless rewinding to the beginning of the trajectory.
+      - ref: atif.rewind.reason
+        requirement_level: recommended
+        note: When omitted, `retry` if exactly one agent step is discarded, `rewind` otherwise.
+
+  - name: atif.step.start
+    requirement_level: recommended
+    brief: A step started.
+    note: >
+      Opens a step; an open step is closed implicitly by the next `atif.step.start`. Carries
+      whatever is known at start; `atif.step.content` appends like an update and usage is a
+      snapshot. A step MAY be reported with `atif.step.end` alone; user and system steps
+      SHOULD be. Severity INFO (9).
+    stability: development
+    entity_associations:
+      - "gen_ai.main_agent"
+    attributes:
+      - ref_group: attributes.atif.event
+      - ref_group: attributes.atif.step
+      - ref: gen_ai.response.model
+        requirement_level:
+          recommended: If `atif.step.source` is `agent`.
+      - ref: atif.step.content
+        requirement_level: recommended
+        note: Parts produced so far.
+      - ref_group: attributes.atif.usage
+
+  - name: atif.step.update
+    requirement_level: recommended
+    brief: A mid-stream slice of the open step.
+    note: >
+      Optional; requires an open step.
+      `atif.step.content` appends to the parts received so far; adjacent text and reasoning parts
+      concatenate. Each usage attribute replaces its previous value. Severity DEBUG (5).
+    stability: development
+    entity_associations:
+      - "gen_ai.main_agent"
+    attributes:
+      - ref_group: attributes.atif.event
+      - ref_group: attributes.atif.step
+      - ref: atif.step.content
+        requirement_level: recommended
+        note: Parts produced since the previous update.
+      - ref_group: attributes.atif.usage
+
+  - name: atif.step.end
+    requirement_level: recommended
+    brief: A step finished.
+    note: >
+      Marks the end of the step's message (model output, stop reason, usage), not of its
+      actions: the consolidated step end time is the later of this timestamp and the end of its
+      actions (ATIF R2). Closes the open step, or is a complete step on its own when none is
+      open. If present,
+      `atif.step.content` holds the full message and replaces updates. Usage replaces the previous
+      snapshot. A step with compaction attributes is a compaction step.
+      Severity INFO (9), WARN (13) when `atif.step.stop_reason` is `errored`.
+    stability: development
+    entity_associations:
+      - "gen_ai.main_agent"
+    attributes:
+      - ref_group: attributes.atif.event
+      - ref_group: attributes.atif.step
+      - ref: gen_ai.response.model
+        requirement_level:
+          recommended: If `atif.step.source` is `agent`.
+      - ref: atif.step.stop_reason
+        requirement_level:
+          conditionally_required: If `atif.step.source` is `agent`.
+      - ref: atif.step.error
+        requirement_level:
+          conditionally_required: If the step failed and a message is available.
+      - ref: error.type
+        brief: Set when the step failed (ATIF `stop_reason` is `errored`).
+        requirement_level:
+          conditionally_required: If `atif.step.stop_reason` is `errored`.
+      - ref: atif.step.content
+        requirement_level: recommended
+        note: The full message, including `tool_call` parts marking where actions were invoked.
+      - ref_group: attributes.atif.usage
+      - ref: atif.compaction.trigger
+        requirement_level:
+          conditionally_required: If the step records a context compaction.
+      - ref: atif.compaction.summary
+        requirement_level:
+          recommended: If the step records a context compaction.
+
+  - name: atif.action.start
+    requirement_level: recommended
+    brief: An action was invoked.
+    note: >
+      SHOULD be emitted for every action. Belongs to the open step, else the last agent step. Background tasks: the launching action ends
+      at launch; later polls and completions are new actions with the same
+      `atif.action.task.id`. Severity INFO (9).
+    stability: development
+    entity_associations:
+      - "gen_ai.main_agent"
+    attributes:
+      - ref_group: attributes.atif.event
+      - ref: atif.action.id
+        requirement_level: required
+      - ref: atif.action.type
+        requirement_level: recommended
+      - ref: gen_ai.tool.name
+        brief: Raw tool name as called by the harness.
+        requirement_level:
+          conditionally_required: If `atif.action.type` is `tool` or not set.
+      - ref: gen_ai.tool.call.arguments
+        requirement_level: recommended
+      - ref: atif.action.output
+        requirement_level:
+          recommended: If output is known at start.
+        note: Initial output; later updates append.
+      - ref: atif.action.task.id
+        requirement_level:
+          conditionally_required: If the action is part of a background task.
+      - ref: atif.approval.decision
+        requirement_level:
+          conditionally_required: If the action was approved before it started.
+
+  - name: atif.action.update
+    requirement_level: recommended
+    brief: An action produced partial output or received an approval decision.
+    note: >
+      `atif.action.output` appends to the output received so far. MAY arrive after the owning
+      step ended. Severity DEBUG (5) for output, INFO (9) otherwise.
+    stability: development
+    entity_associations:
+      - "gen_ai.main_agent"
+    attributes:
+      - ref_group: attributes.atif.event
+      - ref: atif.action.id
+        requirement_level: required
+      - ref: atif.action.output
+        requirement_level: recommended
+        note: Parts produced since the previous update.
+      - ref: atif.approval.decision
+        requirement_level:
+          conditionally_required: If an approval decision was made.
+
+  - name: atif.action.end
+    requirement_level: recommended
+    brief: An action finished.
+    note: >
+      If present, `atif.action.output` holds the full output and replaces updates. MAY arrive
+      after the owning step ended. Severity INFO (9), WARN (13) when `error.type` is set.
+    stability: development
+    entity_associations:
+      - "gen_ai.main_agent"
+    attributes:
+      - ref_group: attributes.atif.event
+      - ref: atif.action.id
+        requirement_level: required
+      - ref: atif.action.output
+        requirement_level: recommended
+      - ref: error.type
+        brief: Set when the action failed (ATIF `errored`), including non-zero exit codes.
+        requirement_level:
+          conditionally_required: If the action failed.
