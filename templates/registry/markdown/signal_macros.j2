@@ -3,23 +3,24 @@
 {%- import 'event_macros.j2' as ev -%}
 {%- import 'span_macros.j2' as sp -%}
 {%- import 'entity_macros.j2' as entity -%}
+{%- import 'notes.j2' as notes -%}
 
-{#- Body of a resolved span, metric, event or entity, as rendered in snippets. -#}
+{#- Body of a resolved span, metric, event or entity, rendered the same way as
+   in snippets (see snippet.md.j2). -#}
 {% macro render(item, signal) -%}
-{%- set attribute_registry_base_url = "/docs" -%}
-{%- set entity_registry_base_url = "/docs" -%}
-{%- set upstream_docs_base = params.upstream_docs_base | trim -%}
 <!-- prettier-ignore-start -->
 
 {% if signal == "spans" -%}
-{{ sp.header(item, entity_registry_base_url) }}{{ at.generate(item.attributes | default([]), attribute_registry_base_url, upstream_docs_base, "Attributes") }}
+{{ sp.header(item) }}{{ at.generate(item.attributes | default([]), none, "span." ~ item.type) }}
 {%- elif signal == "metrics" -%}
-{{ mt.generate(item) }}
-{{ at.generate(item.attributes | default([]), attribute_registry_base_url, upstream_docs_base, "Attributes") }}
+{{ mt.generate(item, notes) }}
+{{ at.generate(item.attributes | default([]), notes, "metric." ~ item.name) }}
 {%- elif signal == "events" -%}
-{{ ev.header(item, entity_registry_base_url) }}{{ at.generate(item.attributes | default([]), attribute_registry_base_url, upstream_docs_base, "Attributes") }}
+{{ ev.header(item) }}{{ at.generate(item.attributes | default([]), none, "event." ~ item.name) }}
 {%- elif signal == "entities" -%}
-{{ entity.header(item) }}{{ entity.all_attribute_table(item, attribute_registry_base_url, upstream_docs_base) }}
+{{ entity.header(item) | trim }}
+
+{{ entity.all_attribute_table(item) | trim }}
 {%- endif %}
 <!-- prettier-ignore-end -->
 {%- endmacro %}

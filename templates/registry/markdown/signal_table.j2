@@ -1,10 +1,12 @@
 {%- import 'operations.j2' as ops -%}
 {%- import 'stability.j2' as stability -%}
-{#- One row per signal, linking to its generated page. -#}
+{#- One row per signal, linking to its generated page. Same columns as
+   opentelemetry-weaver-packages signal_table.j2, which links to sections on a
+   per-namespace page instead. -#}
 {% macro render(items, signal) -%}
 | {{ ops.signal_title(signal) | trim }} | Stability | Description |
 | --- | --- | --- |
-{% for s in items | sort(attribute="id") %}| [`{{ s.id }}`]({{ ops.signal_url(signal, s.id) | trim }}) | {{ stability.badge(s.stability, s.deprecated) | trim }} | {{ s.brief | trim | replace("\n", " ") }} |
+{% for s in items | sort(attribute="id") %}| [`{{ s.id }}`]({{ ops.signal_url(signal, s.id) | trim }}) | {{ stability.badge(s, include_note=false) | trim }} | {{ stability.description(s) }} |
 {% endfor %}
 {%- endmacro %}
 

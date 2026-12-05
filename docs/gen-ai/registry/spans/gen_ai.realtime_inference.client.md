@@ -41,52 +41,52 @@ The `gen_ai.operation.name` SHOULD be `realtime_inference`.
 
 Semantic conventions for individual GenAI systems and frameworks MAY specify different span name format.
 
-**Span kind** SHOULD be `CLIENT`.
+**Requirement Level:** `Recommended`
 
-**Span status** SHOULD follow the [Recording Errors](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/recording-errors.md) document.
+**Span kind:** SHOULD be `CLIENT`.
 
-**Requirement level:** [Recommended](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/signal-requirement-level.md).
+**Span status:** SHOULD follow the [Recording Errors](https://opentelemetry.io/docs/specs/semconv/general/recording-errors/) document.
 
 **Attributes:**
 
 | Key | Stability | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Value Type | Description | Example Values |
 | --- | --- | --- | --- | --- | --- |
-| [`gen_ai.operation.name`](/docs/gen-ai/registry/README.md#gen-ai-operation-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The name of the operation being performed. [1] | `chat`; `generate_content`; `realtime_inference` |
-| [`gen_ai.provider.name`](/docs/gen-ai/registry/README.md#gen-ai-provider-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The Generative AI provider as identified by the client or server instrumentation. [2] | `openai`; `gcp.gen_ai`; `gcp.vertex_ai` |
-| [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` If the operation ended in an error. | string | Describes a class of error the operation ended with. [3] | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
-| [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [4] | string | The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation. [5] | `conv_5j66UpCpwteGg4YSxUnt7lPY` |
-| [`gen_ai.output.type`](/docs/gen-ai/registry/README.md#gen-ai-output-type) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [6] | string | Represents the content type requested by the client. [7] | `text`; `json`; `image` |
-| [`gen_ai.realtime_session.id`](/docs/gen-ai/registry/README.md#gen-ai-realtime-session-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [8] | string | The unique identifier for a realtime, bidirectional streaming session. [9] | `sess_5j66UpCpwteGg4YSxUnt7lPY` |
-| [`gen_ai.request.model`](/docs/gen-ai/registry/README.md#gen-ai-request-model) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available. | string | The name of the GenAI model a request is being made to. [10] | `gpt-4` |
-| [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` If `server.address` is set. | int | GenAI server port. [11] | `80`; `8080`; `443` |
+| [`gen_ai.operation.name`](/docs/gen-ai/registry/README.md#gen-ai-operation-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The name of the operation being performed. [[1]](#span.gen_ai.realtime_inference.client-note-1) | `chat`; `generate_content`; `realtime_inference` [(see more)](#gen-ai-operation-name-values) |
+| [`gen_ai.provider.name`](/docs/gen-ai/registry/README.md#gen-ai-provider-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The Generative AI provider as identified by the client or server instrumentation. [[2]](#span.gen_ai.realtime_inference.client-note-2) | `openai`; `gcp.gen_ai`; `gcp.vertex_ai` [(see more)](#gen-ai-provider-name-values) |
+| [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` If the operation ended in an error. | string | Describes a class of error the operation ended with. [[3]](#span.gen_ai.realtime_inference.client-note-3) | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
+| [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[4]](#span.gen_ai.realtime_inference.client-note-4) | string | The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation. [[4]](#span.gen_ai.realtime_inference.client-note-4) | `conv_5j66UpCpwteGg4YSxUnt7lPY` |
+| [`gen_ai.output.type`](/docs/gen-ai/registry/README.md#gen-ai-output-type) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[5]](#span.gen_ai.realtime_inference.client-note-5) | string | Represents the content type requested by the client. [[5]](#span.gen_ai.realtime_inference.client-note-5) | `text`; `json`; `image` [(see more)](#gen-ai-output-type-values) |
+| [`gen_ai.realtime_session.id`](/docs/gen-ai/registry/README.md#gen-ai-realtime-session-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[6]](#span.gen_ai.realtime_inference.client-note-6) | string | The unique identifier for a realtime, bidirectional streaming session. [[6]](#span.gen_ai.realtime_inference.client-note-6) | `sess_5j66UpCpwteGg4YSxUnt7lPY` |
+| [`gen_ai.request.model`](/docs/gen-ai/registry/README.md#gen-ai-request-model) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available. | string | The name of the GenAI model a request is being made to. [[7]](#span.gen_ai.realtime_inference.client-note-7) | `gpt-4` |
+| [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` If `server.address` is set. | int | GenAI server port. [[8]](#span.gen_ai.realtime_inference.client-note-8) | `80`; `8080`; `443` |
 | [`gen_ai.request.max_tokens`](/docs/gen-ai/registry/README.md#gen-ai-request-max-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | The maximum number of tokens the model generates for a request. | `100` |
-| [`gen_ai.request.reasoning.level`](/docs/gen-ai/registry/README.md#gen-ai-request-reasoning-level) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When applicable. | string | The reasoning or thinking effort level requested for a GenAI model. [12] | `low`; `medium`; `high` |
-| [`gen_ai.response.finish_reasons`](/docs/gen-ai/registry/README.md#gen-ai-response-finish-reasons) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string[] | Array of reasons the model stopped generating tokens, corresponding to each generation received. [13] | `["stop"]`; `["stop", "length"]`; `["stop", "length", "error"]`; `["interrupted"]` |
+| [`gen_ai.request.reasoning.level`](/docs/gen-ai/registry/README.md#gen-ai-request-reasoning-level) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When applicable. | string | The reasoning or thinking effort level requested for a GenAI model. [[9]](#span.gen_ai.realtime_inference.client-note-9) | `low`; `medium`; `high` |
+| [`gen_ai.response.finish_reasons`](/docs/gen-ai/registry/README.md#gen-ai-response-finish-reasons) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string[] | Array of reasons the model stopped generating tokens, corresponding to each generation received. [[10]](#span.gen_ai.realtime_inference.client-note-10) | `["stop"]`; `["stop", "length"]`; `["stop", "length", "error"]`; `["interrupted"]` |
 | [`gen_ai.response.id`](/docs/gen-ai/registry/README.md#gen-ai-response-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When available. | string | The unique identifier for the completion. | `chatcmpl-123` |
 | [`gen_ai.response.model`](/docs/gen-ai/registry/README.md#gen-ai-response-model) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | string | The name of the model that generated the response. | `gpt-4-0613` |
-| [`gen_ai.usage.audio.cache_read.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-audio-cache-read-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of audio input tokens served from a provider-managed cache. [14] | `60` |
-| [`gen_ai.usage.audio.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-audio-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of audio input tokens. [15] | `120` |
-| [`gen_ai.usage.audio.output_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-audio-output-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of audio output tokens. [16] | `240` |
-| [`gen_ai.usage.cache_read.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-cache-read-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When available and non-zero. | int | The number of input tokens served from a provider-managed cache. [17] | `50` |
-| [`gen_ai.usage.cache_write.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-cache-write-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When available and non-zero. | int | The number of input tokens written to a provider-managed cache. [18] | `25` |
-| [`gen_ai.usage.image.cache_read.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-image-cache-read-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of image input tokens served from a provider-managed cache. [19] | `128` |
-| [`gen_ai.usage.image.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-image-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of image input tokens. [20] | `258` |
-| [`gen_ai.usage.image.output_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-image-output-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of image output tokens. [21] | `1290` |
-| [`gen_ai.usage.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | The total number of input (prompt) tokens across all modalities. [22] | `100` |
-| [`gen_ai.usage.output_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-output-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | The total number of output (completion) tokens across all modalities. [23] | `180` |
-| [`gen_ai.usage.reasoning.output_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-reasoning-output-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When applicable. | int | The number of output tokens used for reasoning (e.g. chain-of-thought, extended thinking). [24] | `50` |
-| [`gen_ai.usage.text.cache_read.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-text-cache-read-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of text input tokens served from a provider-managed cache. [25] | `40` |
-| [`gen_ai.usage.text.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-text-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of text input tokens. [26] | `100` |
-| [`gen_ai.usage.text.output_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-text-output-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of text output tokens. [27] | `180` |
-| [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Recommended` | string | GenAI server address. [28] | `example.com`; `10.1.2.80`; `/tmp/my.sock` |
-| [`gen_ai.input.messages`](/docs/gen-ai/registry/README.md#gen-ai-input-messages) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The chat history provided to the model as an input. [29] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"role": "user",<br>&nbsp;&nbsp;&nbsp;&nbsp;"parts": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"content": "Weather in Paris?"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"role": "assistant",<br>&nbsp;&nbsp;&nbsp;&nbsp;"parts": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "tool_call",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"id": "call_VSPygqKTWdrhaFErNvMV18Yl",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"name": "get_weather",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"arguments": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"location": "Paris"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"role": "tool",<br>&nbsp;&nbsp;&nbsp;&nbsp;"parts": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "tool_call_response",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"id": "call_VSPygqKTWdrhaFErNvMV18Yl",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"response": "rainy, 57°F"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;}<br>] |
-| [`gen_ai.output.messages`](/docs/gen-ai/registry/README.md#gen-ai-output-messages) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | Messages returned by the model where each message represents a specific model response (choice, candidate). [30] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"role": "assistant",<br>&nbsp;&nbsp;&nbsp;&nbsp;"parts": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"content": "The weather in Paris is currently rainy with a temperature of 57°F."<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;}<br>] |
-| [`gen_ai.system_instructions`](/docs/gen-ai/registry/README.md#gen-ai-system-instructions) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The system message or instructions provided to the GenAI model separately from the chat history. [31] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "You are an Agent that greet users, always use greetings tool to respond"<br>&nbsp;&nbsp;}<br>]; [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "You are a language translator."<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "text",<br>&nbsp;&nbsp;&nbsp;&nbsp;"content": "Your mission is to translate text in English to French."<br>&nbsp;&nbsp;}<br>] |
-| [`gen_ai.tool.definitions`](/docs/gen-ai/registry/README.md#gen-ai-tool-definitions) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The list of tool definitions supplied to the model for this inference operation. [32] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"type": "function",<br>&nbsp;&nbsp;&nbsp;&nbsp;"name": "get_current_weather",<br>&nbsp;&nbsp;&nbsp;&nbsp;"description": "Get the current weather in a given location",<br>&nbsp;&nbsp;&nbsp;&nbsp;"parameters": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "object",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"properties": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"location": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "string",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"description": "The city and state, e.g. San Francisco, CA"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"unit": {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"type": "string",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"enum": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"celsius",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"fahrenheit"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;},<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"required": [<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"location",<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"unit"<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;]<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;}<br>] |
+| [`gen_ai.usage.audio.cache_read.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-audio-cache-read-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of audio input tokens served from a provider-managed cache. [[11]](#span.gen_ai.realtime_inference.client-note-11) | `60` |
+| [`gen_ai.usage.audio.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-audio-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of audio input tokens. [[12]](#span.gen_ai.realtime_inference.client-note-12) | `120` |
+| [`gen_ai.usage.audio.output_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-audio-output-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of audio output tokens. [[13]](#span.gen_ai.realtime_inference.client-note-13) | `240` |
+| [`gen_ai.usage.cache_read.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-cache-read-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When available and non-zero. | int | The number of input tokens served from a provider-managed cache. [[14]](#span.gen_ai.realtime_inference.client-note-14) | `50` |
+| [`gen_ai.usage.cache_write.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-cache-write-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When available and non-zero. | int | The number of input tokens written to a provider-managed cache. [[15]](#span.gen_ai.realtime_inference.client-note-15) | `25` |
+| [`gen_ai.usage.image.cache_read.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-image-cache-read-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of image input tokens served from a provider-managed cache. [[16]](#span.gen_ai.realtime_inference.client-note-16) | `128` |
+| [`gen_ai.usage.image.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-image-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of image input tokens. [[17]](#span.gen_ai.realtime_inference.client-note-17) | `258` |
+| [`gen_ai.usage.image.output_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-image-output-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of image output tokens. [[18]](#span.gen_ai.realtime_inference.client-note-18) | `1290` |
+| [`gen_ai.usage.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | The total number of input (prompt) tokens across all modalities. [[19]](#span.gen_ai.realtime_inference.client-note-19) | `100` |
+| [`gen_ai.usage.output_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-output-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` | int | The total number of output (completion) tokens across all modalities. [[20]](#span.gen_ai.realtime_inference.client-note-20) | `180` |
+| [`gen_ai.usage.reasoning.output_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-reasoning-output-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When applicable. | int | The number of output tokens used for reasoning (e.g. chain-of-thought, extended thinking). [[21]](#span.gen_ai.realtime_inference.client-note-21) | `50` |
+| [`gen_ai.usage.text.cache_read.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-text-cache-read-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of text input tokens served from a provider-managed cache. [[22]](#span.gen_ai.realtime_inference.client-note-22) | `40` |
+| [`gen_ai.usage.text.input_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-text-input-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of text input tokens. [[23]](#span.gen_ai.realtime_inference.client-note-23) | `100` |
+| [`gen_ai.usage.text.output_tokens`](/docs/gen-ai/registry/README.md#gen-ai-usage-text-output-tokens) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When reported by the provider and non-zero. | int | The number of text output tokens. [[24]](#span.gen_ai.realtime_inference.client-note-24) | `180` |
+| [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Recommended` | string | GenAI server address. [[25]](#span.gen_ai.realtime_inference.client-note-25) | `example.com`; `10.1.2.80`; `/tmp/my.sock` |
+| [`gen_ai.input.messages`](/docs/gen-ai/registry/README.md#gen-ai-input-messages) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The chat history provided to the model as an input. [[26]](#span.gen_ai.realtime_inference.client-note-26) | <pre>[<br>  {<br>    "role": "user",<br>    "parts": [<br>      {<br>        "type": "text",<br>        "content": "Weather in Paris?"<br>      }<br>    ]<br>  },<br>  {<br>    "role": "assistant",<br>    "parts": [<br>      {<br>        "type": "tool_call",<br>        "id": "call_VSPygqKTWdrhaFErNvMV18Yl",<br>        "name": "get_weather",<br>        "arguments": {<br>          "location": "Paris"<br>        }<br>      }<br>    ]<br>  },<br>  {<br>    "role": "tool",<br>    "parts": [<br>      {<br>        "type": "tool_call_response",<br>        "id": "call_VSPygqKTWdrhaFErNvMV18Yl",<br>        "response": "rainy, 57°F"<br>      }<br>    ]<br>  }<br>]</pre> |
+| [`gen_ai.output.messages`](/docs/gen-ai/registry/README.md#gen-ai-output-messages) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | Messages returned by the model where each message represents a specific model response (choice, candidate). [[27]](#span.gen_ai.realtime_inference.client-note-27) | <pre>[<br>  {<br>    "role": "assistant",<br>    "parts": [<br>      {<br>        "type": "text",<br>        "content": "The weather in Paris is currently rainy with a temperature of 57°F."<br>      }<br>    ]<br>  }<br>]</pre> |
+| [`gen_ai.system_instructions`](/docs/gen-ai/registry/README.md#gen-ai-system-instructions) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The system message or instructions provided to the GenAI model separately from the chat history. [[28]](#span.gen_ai.realtime_inference.client-note-28) | <pre>[<br>  {<br>    "type": "text",<br>    "content": "You are an Agent that greet users, always use greetings tool to respond"<br>  }<br>]</pre>; <pre>[<br>  {<br>    "type": "text",<br>    "content": "You are a language translator."<br>  },<br>  {<br>    "type": "text",<br>    "content": "Your mission is to translate text in English to French."<br>  }<br>]</pre> |
+| [`gen_ai.tool.definitions`](/docs/gen-ai/registry/README.md#gen-ai-tool-definitions) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The list of tool definitions supplied to the model for this inference operation. [[29]](#span.gen_ai.realtime_inference.client-note-29) | <pre>[<br>  {<br>    "type": "function",<br>    "name": "get_current_weather",<br>    "description": "Get the current weather in a given location",<br>    "parameters": {<br>      "type": "object",<br>      "properties": {<br>        "location": {<br>          "type": "string",<br>          "description": "The city and state, e.g. San Francisco, CA"<br>        },<br>        "unit": {<br>          "type": "string",<br>          "enum": [<br>            "celsius",<br>            "fahrenheit"<br>          ]<br>        }<br>      },<br>      "required": [<br>        "location",<br>        "unit"<br>      ]<br>    }<br>  }<br>]</pre> |
 
-**[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
+<a id="span.gen_ai.realtime_inference.client-note-1"></a>**[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
 
-**[2] `gen_ai.provider.name`:** Semantic conventions for individual GenAI operations SHOULD clarify which
+<a id="span.gen_ai.realtime_inference.client-note-2"></a>**[2] `gen_ai.provider.name`:** Semantic conventions for individual GenAI operations SHOULD clarify which
 kinds of providers (e.g. inference, embeddings, retrieval, memory, hosted
 agent providers) apply when it is not clear from context.
 
@@ -104,13 +104,15 @@ should have the `gen_ai.provider.name` set to `aws.bedrock` and include
 applicable `aws.bedrock.*` attributes and are not expected to include
 `openai.*` attributes.
 
-**[3] `error.type`:** The `error.type` SHOULD match the error code returned by the Generative AI provider or the client library,
+<a id="span.gen_ai.realtime_inference.client-note-3"></a>**[3] `error.type`:** The `error.type` SHOULD match the error code returned by the Generative AI provider or the client library,
 the canonical name of exception that occurred, or another low-cardinality error identifier.
 Instrumentations SHOULD document the list of errors they report.
 
-**[4] `gen_ai.conversation.id`:** If and only if the instrumented library has one readily available.
+<a id="span.gen_ai.realtime_inference.client-note-4"></a>**[4] `gen_ai.conversation.id`:**
 
-**[5] `gen_ai.conversation.id`:** Instrumentations SHOULD populate conversation id when they have an identifier
+**Requirement level:** If and only if the instrumented library has one readily available.
+
+**Note:** Instrumentations SHOULD populate conversation id when they have an identifier
 for the conversation readily available for a given operation, for example:
 
 - when the client framework being instrumented manages conversation history
@@ -129,15 +131,19 @@ Application developers that manage conversation history MAY add conversation id 
 spans or logs using custom span or log record processors or hooks provided by instrumentation
 libraries.
 
-**[6] `gen_ai.output.type`:** When applicable and if the request includes an output format.
+<a id="span.gen_ai.realtime_inference.client-note-5"></a>**[5] `gen_ai.output.type`:**
 
-**[7] `gen_ai.output.type`:** This attribute SHOULD be used when the client requests output of a specific type. The model may return zero or more outputs of this type.
+**Requirement level:** When applicable and if the request includes an output format.
+
+**Note:** This attribute SHOULD be used when the client requests output of a specific type. The model may return zero or more outputs of this type.
 This attribute specifies the output modality and not the actual output format. For example, if an image is requested, the actual output could be a URL pointing to an image file.
 Additional output format details may be recorded in the future in the `gen_ai.output.{type}.*` attributes.
 
-**[8] `gen_ai.realtime_session.id`:** If the provider exposes a session identifier, or the instrumentation uses a client-created per-connection identifier.
+<a id="span.gen_ai.realtime_inference.client-note-6"></a>**[6] `gen_ai.realtime_session.id`:**
 
-**[9] `gen_ai.realtime_session.id`:** A realtime session is a long-lived streaming connection between client and
+**Requirement level:** If the provider exposes a session identifier, or the instrumentation uses a client-created per-connection identifier.
+
+**Note:** A realtime session is a long-lived streaming connection between client and
 inference server.
 
 Telemetry recorded within the same realtime session can be correlated using this identifier.
@@ -153,14 +159,14 @@ instrumented library does not provide one.
 
 Instrumentations MUST NOT use `gen_ai.conversation.id` as a realtime session identifier.
 
-**[10] `gen_ai.request.model`:** The name of the GenAI model a request is being made to. If the model is supplied by a vendor, then the value must be the exact name of the model requested. If the model is a fine-tuned custom model, the value should have a more specific name than the base model that's been fine-tuned.
+<a id="span.gen_ai.realtime_inference.client-note-7"></a>**[7] `gen_ai.request.model`:** The name of the GenAI model a request is being made to. If the model is supplied by a vendor, then the value must be the exact name of the model requested. If the model is a fine-tuned custom model, the value should have a more specific name than the base model that's been fine-tuned.
 
-**[11] `server.port`:** When observed from the client side, and when communicating through an intermediary, `server.port` SHOULD represent the server port behind any intermediaries, for example proxies, if it's available.
+<a id="span.gen_ai.realtime_inference.client-note-8"></a>**[8] `server.port`:** When observed from the client side, and when communicating through an intermediary, `server.port` SHOULD represent the server port behind any intermediaries, for example proxies, if it's available.
 
-**[12] `gen_ai.request.reasoning.level`:** The value SHOULD be the exact string value sent to the provider.
+<a id="span.gen_ai.realtime_inference.client-note-9"></a>**[9] `gen_ai.request.reasoning.level`:** The value SHOULD be the exact string value sent to the provider.
 Semantic conventions for individual providers SHOULD document which input parameter maps to this attribute.
 
-**[13] `gen_ai.response.finish_reasons`:** Values correspond to generations in the same order as the returned
+<a id="span.gen_ai.realtime_inference.client-note-10"></a>**[10] `gen_ai.response.finish_reasons`:** Values correspond to generations in the same order as the returned
 choices/candidates.
 
 For interrupted generations, instrumentations SHOULD report the
@@ -175,23 +181,23 @@ ends unexpectedly.
 `error` indicates that the generation ended abnormally, whether reported
 by the provider or inferred by the instrumentation.
 
-**[14] `gen_ai.usage.audio.cache_read.input_tokens`:** The value SHOULD be included in `gen_ai.usage.cache_read.input_tokens` and in `gen_ai.usage.audio.input_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-11"></a>**[11] `gen_ai.usage.audio.cache_read.input_tokens`:** The value SHOULD be included in `gen_ai.usage.cache_read.input_tokens` and in `gen_ai.usage.audio.input_tokens`.
 
-**[15] `gen_ai.usage.audio.input_tokens`:** The value SHOULD be included in `gen_ai.usage.input_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-12"></a>**[12] `gen_ai.usage.audio.input_tokens`:** The value SHOULD be included in `gen_ai.usage.input_tokens`.
 
-**[16] `gen_ai.usage.audio.output_tokens`:** The value SHOULD be included in `gen_ai.usage.output_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-13"></a>**[13] `gen_ai.usage.audio.output_tokens`:** The value SHOULD be included in `gen_ai.usage.output_tokens`.
 
-**[17] `gen_ai.usage.cache_read.input_tokens`:** The value SHOULD be included in `gen_ai.usage.input_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-14"></a>**[14] `gen_ai.usage.cache_read.input_tokens`:** The value SHOULD be included in `gen_ai.usage.input_tokens`.
 
-**[18] `gen_ai.usage.cache_write.input_tokens`:** The value SHOULD be included in `gen_ai.usage.input_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-15"></a>**[15] `gen_ai.usage.cache_write.input_tokens`:** The value SHOULD be included in `gen_ai.usage.input_tokens`.
 
-**[19] `gen_ai.usage.image.cache_read.input_tokens`:** The value SHOULD be included in `gen_ai.usage.cache_read.input_tokens` and in `gen_ai.usage.image.input_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-16"></a>**[16] `gen_ai.usage.image.cache_read.input_tokens`:** The value SHOULD be included in `gen_ai.usage.cache_read.input_tokens` and in `gen_ai.usage.image.input_tokens`.
 
-**[20] `gen_ai.usage.image.input_tokens`:** The value SHOULD be included in `gen_ai.usage.input_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-17"></a>**[17] `gen_ai.usage.image.input_tokens`:** The value SHOULD be included in `gen_ai.usage.input_tokens`.
 
-**[21] `gen_ai.usage.image.output_tokens`:** The value SHOULD be included in `gen_ai.usage.output_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-18"></a>**[18] `gen_ai.usage.image.output_tokens`:** The value SHOULD be included in `gen_ai.usage.output_tokens`.
 
-**[22] `gen_ai.usage.input_tokens`:** This value SHOULD include cached tokens and input tokens of all modalities.
+<a id="span.gen_ai.realtime_inference.client-note-19"></a>**[19] `gen_ai.usage.input_tokens`:** This value SHOULD include cached tokens and input tokens of all modalities.
 Instrumentations SHOULD make a best effort to populate this value, using a total
 provided by the provider when available or, depending on the provider API,
 by summing different token types parsed from the provider output.
@@ -212,7 +218,7 @@ if a request has 100 text tokens (40 cached) and 200 image tokens:
 The same tokens can be reported on multiple types of spans. See
 [how to aggregate token usage](/docs/gen-ai/gen-ai-token-metrics.md#how-to-aggregate-token-usage).
 
-**[23] `gen_ai.usage.output_tokens`:** This value SHOULD include reasoning tokens and tokens of all modalities.
+<a id="span.gen_ai.realtime_inference.client-note-20"></a>**[20] `gen_ai.usage.output_tokens`:** This value SHOULD include reasoning tokens and tokens of all modalities.
 
 When the provider reports both billed token counts and model-consumed
 token counts (for example, Cohere exposes both `usage.billed_units` and
@@ -222,25 +228,44 @@ value matches the units the customer is charged for.
 The same tokens can be reported on multiple types of spans. See
 [how to aggregate token usage](/docs/gen-ai/gen-ai-token-metrics.md#how-to-aggregate-token-usage).
 
-**[24] `gen_ai.usage.reasoning.output_tokens`:** The value SHOULD be included in `gen_ai.usage.output_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-21"></a>**[21] `gen_ai.usage.reasoning.output_tokens`:** The value SHOULD be included in `gen_ai.usage.output_tokens`.
 
-**[25] `gen_ai.usage.text.cache_read.input_tokens`:** The value SHOULD be included in `gen_ai.usage.cache_read.input_tokens` and in `gen_ai.usage.text.input_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-22"></a>**[22] `gen_ai.usage.text.cache_read.input_tokens`:** The value SHOULD be included in `gen_ai.usage.cache_read.input_tokens` and in `gen_ai.usage.text.input_tokens`.
 
-**[26] `gen_ai.usage.text.input_tokens`:** The value SHOULD be included in `gen_ai.usage.input_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-23"></a>**[23] `gen_ai.usage.text.input_tokens`:** The value SHOULD be included in `gen_ai.usage.input_tokens`.
 
-**[27] `gen_ai.usage.text.output_tokens`:** The value SHOULD be included in `gen_ai.usage.output_tokens`.
+<a id="span.gen_ai.realtime_inference.client-note-24"></a>**[24] `gen_ai.usage.text.output_tokens`:** The value SHOULD be included in `gen_ai.usage.output_tokens`.
 
-**[28] `server.address`:** When observed from the client side, and when communicating through an intermediary, `server.address` SHOULD represent the server address behind any intermediaries, for example proxies, if it's available.
+<a id="span.gen_ai.realtime_inference.client-note-25"></a>**[25] `server.address`:** When observed from the client side, and when communicating through an intermediary, `server.address` SHOULD represent the server address behind any intermediaries, for example proxies, if it's available.
 
-**[29] `gen_ai.input.messages`:** This attribute represents the input that initiated the generation. It SHOULD NOT include intermediate events that occur while the generation is active, such as a tool result sent in response to a tool call.
+<a id="span.gen_ai.realtime_inference.client-note-26"></a>**[26] `gen_ai.input.messages`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
+
+This attribute represents the input that initiated the generation. It SHOULD NOT include intermediate events that occur while the generation is active, such as a tool result sent in response to a tool call.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-input-messages.json).
 
-**[30] `gen_ai.output.messages`:** This attribute represents the output produced by the completed generation. It SHOULD NOT include intermediate events that occur while the generation is active, such as a tool call that the application handles before the generation completes. Recording intermediate realtime events is outside the scope of this convention and is tracked in [#633](https://github.com/open-telemetry/semantic-conventions-genai/issues/633).
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
+<a id="span.gen_ai.realtime_inference.client-note-27"></a>**[27] `gen_ai.output.messages`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
+
+This attribute represents the output produced by the completed generation. It SHOULD NOT include intermediate events that occur while the generation is active, such as a tool call that the application handles before the generation completes. Recording intermediate realtime events is outside the scope of this convention and is tracked in [#633](https://github.com/open-telemetry/semantic-conventions-genai/issues/633).
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-output-messages.json).
 
-**[31] `gen_ai.system_instructions`:** This attribute SHOULD be used when the corresponding provider or API
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
+<a id="span.gen_ai.realtime_inference.client-note-28"></a>**[28] `gen_ai.system_instructions`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
+
+This attribute SHOULD be used when the corresponding provider or API
 allows to provide system instructions or messages separately from the
 chat history.
 
@@ -261,7 +286,12 @@ section for more details.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-system-instructions.json).
 
-**[32] `gen_ai.tool.definitions`:**
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
+<a id="span.gen_ai.realtime_inference.client-note-29"></a>**[29] `gen_ai.tool.definitions`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
 
 > [!WARNING]
 > This attribute may contain sensitive information.
@@ -277,6 +307,8 @@ section for more details.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-tool-definitions.json).
 
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
 The following attributes can be important for making sampling decisions
 and SHOULD be provided **at span creation time** (if provided at all):
 
@@ -286,15 +318,7 @@ and SHOULD be provided **at span creation time** (if provided at all):
 * [`server.address`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md)
 * [`server.port`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/server.md)
 
----
-
-`error.type` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
-
-| Value | Description | Stability |
-| --- | --- | --- |
-| `_OTHER` | A fallback error value to be used when the instrumentation doesn't define a custom value. | ![Stable](https://img.shields.io/badge/-stable-lightgreen) |
-
----
+<a id="gen-ai-operation-name-values"></a>
 
 `gen_ai.operation.name` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
 
@@ -308,28 +332,28 @@ and SHOULD be provided **at span creation time** (if provided at all):
 | `delete_memory_store` | Delete or deprovision a memory store | ![Development](https://img.shields.io/badge/-development-blue) |
 | `embeddings` | Embeddings operation such as [OpenAI Create embeddings API](https://platform.openai.com/docs/api-reference/embeddings/create) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `execute_tool` | Execute a tool | ![Development](https://img.shields.io/badge/-development-blue) |
-| `fetch_response` | Fetch a previously generated model response by its identifier, without performing inference, such as [OpenAI Get a model response](https://platform.openai.com/docs/api-reference/responses/get) [33] | ![Development](https://img.shields.io/badge/-development-blue) |
+| `fetch_response` | Fetch a previously generated model response by its identifier, without performing inference, such as [OpenAI Get a model response](https://platform.openai.com/docs/api-reference/responses/get) [[30]](#span.gen_ai.realtime_inference.client-note-30) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `generate_content` | Multimodal content generation operation such as [Gemini Generate Content](https://ai.google.dev/api/generate-content) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `invoke_agent` | Invoke GenAI agent | ![Development](https://img.shields.io/badge/-development-blue) |
 | `invoke_runner` | Invoke a framework runner that is not itself an agent or a workflow | ![Development](https://img.shields.io/badge/-development-blue) |
 | `invoke_workflow` | Invoke GenAI workflow | ![Development](https://img.shields.io/badge/-development-blue) |
 | `plan` | Agent planning or task decomposition phase | ![Development](https://img.shields.io/badge/-development-blue) |
 | `realtime_inference` | Server-side model generation within a realtime, bidirectional streaming session such as [OpenAI Realtime](https://platform.openai.com/docs/guides/realtime) or [Gemini Live](https://ai.google.dev/gemini-api/docs/live). | ![Development](https://img.shields.io/badge/-development-blue) |
-| `retrieval` | Execution of a retrieval pipeline that returns documents relevant to a query [34] | ![Development](https://img.shields.io/badge/-development-blue) |
+| `retrieval` | Execution of a retrieval pipeline that returns documents relevant to a query [[31]](#span.gen_ai.realtime_inference.client-note-31) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `search_memory` | Search/query memories from a memory store | ![Development](https://img.shields.io/badge/-development-blue) |
 | `text_completion` | Text completions operation such as [OpenAI Completions API (Legacy)](https://platform.openai.com/docs/api-reference/completions) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `update_memory` | Update existing memory records | ![Development](https://img.shields.io/badge/-development-blue) |
 | `upsert_memory` | Create or update memory records without the caller choosing which | ![Development](https://img.shields.io/badge/-development-blue) |
 | `user_speech` | Describes the process of recording user speech input. | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[33]:** Instrumentations SHOULD NOT report token usage (as attributes or metrics) for this operation.
+<a id="span.gen_ai.realtime_inference.client-note-30"></a>**[30]:** Instrumentations SHOULD NOT report token usage (as attributes or metrics) for this operation.
 
-**[34]:** Examples include LangChain, LlamaIndex, and Haystack retrievers.
+<a id="span.gen_ai.realtime_inference.client-note-31"></a>**[31]:** Examples include LangChain, LlamaIndex, and Haystack retrievers.
 A retrieval pipeline usually combines other operations such as embeddings,
 database queries, web search, or reranking. These operations SHOULD be
 reported following their own conventions.
 
----
+<a id="gen-ai-output-type-values"></a>
 
 `gen_ai.output.type` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
 
@@ -340,7 +364,7 @@ reported following their own conventions.
 | `speech` | Speech | ![Development](https://img.shields.io/badge/-development-blue) |
 | `text` | Plain text | ![Development](https://img.shields.io/badge/-development-blue) |
 
----
+<a id="gen-ai-provider-name-values"></a>
 
 `gen_ai.provider.name` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
 
@@ -352,9 +376,9 @@ reported following their own conventions.
 | `azure.ai.openai` | [Azure OpenAI](https://learn.microsoft.com/en-us/azure/ai-services/openai/overview) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `cohere` | [Cohere](https://cohere.com/) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `deepseek` | [DeepSeek](https://www.deepseek.com/) | ![Development](https://img.shields.io/badge/-development-blue) |
-| `gcp.gemini` | [Gemini](https://cloud.google.com/products/gemini) [35] | ![Development](https://img.shields.io/badge/-development-blue) |
-| `gcp.gen_ai` | Any Google generative AI endpoint [36] | ![Development](https://img.shields.io/badge/-development-blue) |
-| `gcp.vertex_ai` | [Vertex AI](https://cloud.google.com/vertex-ai) [37] | ![Development](https://img.shields.io/badge/-development-blue) |
+| `gcp.gemini` | [Gemini](https://cloud.google.com/products/gemini) [[32]](#span.gen_ai.realtime_inference.client-note-32) | ![Development](https://img.shields.io/badge/-development-blue) |
+| `gcp.gen_ai` | Any Google generative AI endpoint [[33]](#span.gen_ai.realtime_inference.client-note-33) | ![Development](https://img.shields.io/badge/-development-blue) |
+| `gcp.vertex_ai` | [Vertex AI](https://cloud.google.com/vertex-ai) [[34]](#span.gen_ai.realtime_inference.client-note-34) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `groq` | [Groq](https://groq.com/) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `ibm.watsonx.ai` | [IBM Watsonx AI](https://www.ibm.com/products/watsonx-ai) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `mistral` | [Mistral](https://mistral.ai/) | ![Development](https://img.shields.io/badge/-development-blue) |
@@ -364,10 +388,10 @@ reported following their own conventions.
 | `perplexity` | [Perplexity](https://www.perplexity.ai/) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `x_ai` | [xAI](https://x.ai/) | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[35]:** Used when accessing the 'generativelanguage.googleapis.com' endpoint. Also known as the AI Studio API.
+<a id="span.gen_ai.realtime_inference.client-note-32"></a>**[32]:** Used when accessing the 'generativelanguage.googleapis.com' endpoint. Also known as the AI Studio API.
 
-**[36]:** May be used when specific backend is unknown.
+<a id="span.gen_ai.realtime_inference.client-note-33"></a>**[33]:** May be used when specific backend is unknown.
 
-**[37]:** Used when accessing the 'aiplatform.googleapis.com' endpoint.
+<a id="span.gen_ai.realtime_inference.client-note-34"></a>**[34]:** Used when accessing the 'aiplatform.googleapis.com' endpoint.
 
 <!-- prettier-ignore-end -->

@@ -1,9 +1,8 @@
+{#- Copied from opentelemetry-weaver-packages templates/docs/markdown/attribute_macros.j2 (see weaver.yaml for the commit). Local change: the JSON schema note says the attribute MUST be recorded as an AnyValue. -#}
 {% import 'examples_macros.j2' as examples %}
-
-{# v2 attribute_catalog entries use `key`. v1 used `name`. We accept both for compatibility with snippet contexts that pass v1-shaped attribute objects. #}
-{% macro name(attribute) -%}
-{%- if attribute.key is defined %}{{ attribute.key }}{% else %}{{ attribute.name }}{% endif %}
-{%- endmacro %}
+{% import 'links.j2' as links %}
+{% import 'stability.j2' as stability %}
+{% import 'table_cell.j2' as cell %}
 
 {% macro type(attribute) %}{%- if attribute.type is mapping %}
 {%- if attribute.type.members[0].value is string %}string{%- endif %}
@@ -19,25 +18,21 @@
 {%- elif attribute.type == "template[string[]]" %}string[]
 {%- else %}{{ attribute.type | trim }}{%- endif %}{% endmacro %}
 
-{% macro display_name(group_id) -%}
-{{ group_id | split_id | join(" ") | title_case | acronym }} Attributes
+{# v2 link rendering: locally-defined attributes carry `provenance.path` (their
+   YAML file under ./model/); attributes imported from a dependency have no
+   `provenance.path` (provenance is null or `{source: <schema_url>}`). The
+   local-vs-upstream URL construction is owned by links.j2, driven entirely by
+   config. An imported attribute whose dependency is not in the `upstream_docs`
+   map has no known documentation, so it renders unlinked. #}
+{# Template attributes are recorded as `<attribute>.<key>`, e.g. `http.request.header.<key>`. #}
+{% macro display_key(attribute) -%}
+{{ attribute.key }}{% if attribute.type is string and attribute.type is startingwith("template[") %}.<key>{% endif %}
 {%- endmacro %}
 
-{# v2 link rendering: locally-defined attributes (their YAML file lives under
-   ./model/) carry `provenance.path`, while attributes imported from a dependency
-   carry `provenance.source` (the upstream schema URL). Local attributes link to
-   /docs/<ns>/registry/README.md#<key>; imported attributes link to the pinned
-   upstream registry page. #}
-{% macro name_with_link(attribute, attribute_registry_base_url, upstream_docs_base) -%}
-{%- set ns_id = name(attribute) | trim | split_id | first -%}
-[`{{ name(attribute) | trim }}`]({% if attribute.provenance.path %}{{ attribute_registry_base_url }}/{{ ns_id | kebab_case }}/registry/README.md#{{ name(attribute) | trim | kebab_case }}{% else %}{{ upstream_docs_base }}/docs/registry/attributes/{{ ns_id | kebab_case }}.md{% endif %})
+{% macro name_with_link(attribute) -%}
+{%- set url = links.attribute_doc_url(attribute) | trim -%}
+{%- if url %}[`{{ display_key(attribute) }}`]({{ url }}){% else %}`{{ display_key(attribute) }}`{% endif -%}
 {%- endmacro %}
-
-{% macro heading_link_fragments(title) %}{{ title | trim | lower | replace(" ", "-") | replace("(", "") | replace(")", "") | replace("/", "") | replace("\\", "") | replace(".", "") | replace("!", "") | replace("?", "") | replace("~", "") | replace("#", "")}}{% endmacro %}
-
-{% macro humanize(text) %}{{- text.replace('_', ' ') -}}{% endmacro %}
-
-{% macro sentence_case(text) %}{{- text[:1].upper() + text[1:].lower() -}}{% endmacro %}
 
 {% macro schema_note(attribute) -%}
 {%- set schema_path = '' -%}
@@ -47,19 +42,30 @@
 {%- endif -%}
 {%- if schema_path -%}
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/{{ schema_path }}).
+
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+{%- endif -%}
+{%- endmacro %}
+
+{% macro unbounded_note(attribute) -%}
+{%- set annotations = attribute.annotations | default({}, true) -%}
+{%- if annotations is mapping and annotations.value is defined and annotations.value is mapping and annotations.value.unbounded_size -%}
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits]({{ links.attribute_limits_url() }}). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
 {%- endif -%}
 {%- endmacro %}
 
 {% macro note(attribute) -%}
 {%- set base_note = attribute.note | default('', true) | trim -%}
 {%- set generated_schema_note = schema_note(attribute) | trim -%}
-{%- if base_note and generated_schema_note -%}
-{{ base_note }}
+{{ [unbounded_note(attribute) | trim, base_note, generated_schema_note] | reject("eq", "") | join("\n\n") }}
+{%- endmacro %}
 
-{{ generated_schema_note }}
-{%- elif base_note -%}
-{{ base_note }}
-{%- elif generated_schema_note -%}
-{{ generated_schema_note }}
+{# Description cell of an attribute table. Deprecated attributes carry their
+   deprecation note here (the badge column has none) and skip the footnote --
+   what replaced them is what the reader needs. #}
+{% macro description(attribute, notes) -%}
+{%- if attribute.deprecated %}{{ stability.description(attribute) }}
+{%- else %}{{ cell.render(attribute.brief) }}{{ notes.add_with_limit({"note": note(attribute), "name": display_key(attribute), "label": "Note"}) }}
 {%- endif -%}
 {%- endmacro %}

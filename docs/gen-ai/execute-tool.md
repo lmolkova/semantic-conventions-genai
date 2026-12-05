@@ -68,34 +68,36 @@ Examples include:
 **Span name:** MUST follow the overall [guidelines for span names](https://opentelemetry.io/docs/specs/otel/trace/api/#span). It SHOULD be `{gen_ai.operation.name} {gen_ai.tool.name}`.
 Semantic conventions for individual frameworks MAY specify different span name format.
 
-**Span kind** SHOULD be `INTERNAL`.
+**Requirement Level:** `Recommended`
 
-**Span status** SHOULD follow the [Recording Errors](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/recording-errors.md) document.
+**Span kind:** SHOULD be `INTERNAL`.
 
-**Requirement level:** [Recommended](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/signal-requirement-level.md).
+**Span status:** SHOULD follow the [Recording Errors](https://opentelemetry.io/docs/specs/semconv/general/recording-errors/) document.
 
 **Attributes:**
 
 | Key | Stability | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Value Type | Description | Example Values |
 | --- | --- | --- | --- | --- | --- |
-| [`gen_ai.operation.name`](/docs/gen-ai/registry/README.md#gen-ai-operation-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The name of the operation being performed. [1] | `chat`; `generate_content`; `realtime_inference` |
+| [`gen_ai.operation.name`](/docs/gen-ai/registry/README.md#gen-ai-operation-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The name of the operation being performed. [[1]](#span.gen_ai.execute_tool-note-1) | `chat`; `generate_content`; `realtime_inference` |
 | [`gen_ai.tool.name`](/docs/gen-ai/registry/README.md#gen-ai-tool-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | Name of the tool utilized by the agent. | `Flights` |
-| [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [2] | string | Describes a class of error the operation ended with. [3] | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
-| [`gen_ai.agent.name`](/docs/gen-ai/registry/README.md#gen-ai-agent-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` When applicable. | string | The human-readable name of the agent executing the tool. [4] | `Math Tutor`; `Fiction Writer` |
-| [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available. | string | The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation. [5] | `conv_5j66UpCpwteGg4YSxUnt7lPY` |
-| [`gen_ai.tool.call.id`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [6] | string | The tool call identifier supplied by the model or provider. [7] | `call_mszuSIzqtI65i1wAUOE8w5H4` |
-| [`gen_ai.transfer.mode`](/docs/gen-ai/registry/README.md#gen-ai-transfer-mode) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [8] | string | Describes how control passes to the transfer target. | `return_to_caller`; `pass_control` |
-| [`gen_ai.transfer.target.name`](/docs/gen-ai/registry/README.md#gen-ai-transfer-target-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [9] | string | The human-readable name of the agent targeted by the transfer. | `weather_agent` |
-| [`gen_ai.tool.description`](/docs/gen-ai/registry/README.md#gen-ai-tool-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | The tool description. [10] | `Multiply two numbers` |
-| [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | Type of the tool utilized by the agent [11] | `function`; `extension`; `datastore` |
-| [`gen_ai.tool.call.arguments`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-arguments) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | Parameters passed to the tool call. [12] | {<br>&nbsp;&nbsp;&nbsp;&nbsp;"location": "San Francisco?",<br>&nbsp;&nbsp;&nbsp;&nbsp;"date": "2025-10-01"<br>} |
-| [`gen_ai.tool.call.result`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-result) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The result returned by the tool call, if any, including results that indicate an error. [13] | {<br>&nbsp;&nbsp;"temperature_range": {<br>&nbsp;&nbsp;&nbsp;&nbsp;"high": 75,<br>&nbsp;&nbsp;&nbsp;&nbsp;"low": 60<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;"conditions": "sunny"<br>} |
+| [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [[2]](#span.gen_ai.execute_tool-note-2) | string | Describes a class of error the operation ended with. [[2]](#span.gen_ai.execute_tool-note-2) | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
+| [`gen_ai.agent.name`](/docs/gen-ai/registry/README.md#gen-ai-agent-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` When applicable. | string | The human-readable name of the agent executing the tool. [[3]](#span.gen_ai.execute_tool-note-3) | `Math Tutor`; `Fiction Writer` |
+| [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available. | string | The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation. [[4]](#span.gen_ai.execute_tool-note-4) | `conv_5j66UpCpwteGg4YSxUnt7lPY` |
+| [`gen_ai.tool.call.id`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[5]](#span.gen_ai.execute_tool-note-5) | string | The tool call identifier supplied by the model or provider. [[5]](#span.gen_ai.execute_tool-note-5) | `call_mszuSIzqtI65i1wAUOE8w5H4` |
+| [`gen_ai.transfer.mode`](/docs/gen-ai/registry/README.md#gen-ai-transfer-mode) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[6]](#span.gen_ai.execute_tool-note-6) | string | Describes how control passes to the transfer target. | `return_to_caller`; `pass_control` [(see more)](#gen-ai-transfer-mode-values) |
+| [`gen_ai.transfer.target.name`](/docs/gen-ai/registry/README.md#gen-ai-transfer-target-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[7]](#span.gen_ai.execute_tool-note-7) | string | The human-readable name of the agent targeted by the transfer. | `weather_agent` |
+| [`gen_ai.tool.description`](/docs/gen-ai/registry/README.md#gen-ai-tool-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | The tool description. [[8]](#span.gen_ai.execute_tool-note-8) | `Multiply two numbers` |
+| [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | Type of the tool utilized by the agent [[9]](#span.gen_ai.execute_tool-note-9) | `function`; `extension`; `datastore` |
+| [`gen_ai.tool.call.arguments`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-arguments) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | Parameters passed to the tool call. [[10]](#span.gen_ai.execute_tool-note-10) | <pre>{<br>    "location": "San Francisco?",<br>    "date": "2025-10-01"<br>}</pre> |
+| [`gen_ai.tool.call.result`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-result) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The result returned by the tool call, if any, including results that indicate an error. [[11]](#span.gen_ai.execute_tool-note-11) | <pre>{<br>  "temperature_range": {<br>    "high": 75,<br>    "low": 60<br>  },<br>  "conditions": "sunny"<br>}</pre> |
 
-**[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
+<a id="span.gen_ai.execute_tool-note-1"></a>**[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
 
-**[2] `error.type`:** If the tool call failed or its result object indicates an error.
+<a id="span.gen_ai.execute_tool-note-2"></a>**[2] `error.type`:**
 
-**[3] `error.type`:** If the tool call resulted in an exception, `error.type` SHOULD match
+**Requirement level:** If the tool call failed or its result object indicates an error.
+
+**Note:** If the tool call resulted in an exception, `error.type` SHOULD match
 the error code obtained from the exception, the canonical name of the
 exception, or another low-cardinality error identifier.
 
@@ -119,14 +121,14 @@ one is available, and to `_OTHER` otherwise.
 
 Instrumentations SHOULD document the list of errors they report.
 
-**[4] `gen_ai.agent.name`:** This attribute MUST have low cardinality. It is NOT RECOMMENDED to use
+<a id="span.gen_ai.execute_tool-note-3"></a>**[3] `gen_ai.agent.name`:** This attribute MUST have low cardinality. It is NOT RECOMMENDED to use
 instrumentation-time constants, framework defaults, or type names such as "StateGraph". When no meaningful,
 low-cardinality name is available, this attribute MUST NOT be captured by default.
 
 Semantic conventions for individual Generative AI frameworks SHOULD document
 how `gen_ai.agent.name` is recorded in the context of that framework.
 
-**[5] `gen_ai.conversation.id`:** Instrumentations SHOULD populate conversation id when they have an identifier
+<a id="span.gen_ai.execute_tool-note-4"></a>**[4] `gen_ai.conversation.id`:** Instrumentations SHOULD populate conversation id when they have an identifier
 for the conversation readily available for a given operation, for example:
 
 - when the client framework being instrumented manages conversation history
@@ -145,27 +147,32 @@ Application developers that manage conversation history MAY add conversation id 
 spans or logs using custom span or log record processors or hooks provided by instrumentation
 libraries.
 
-**[6] `gen_ai.tool.call.id`:** If and only if the model or provider supplied a tool call identifier.
+<a id="span.gen_ai.execute_tool-note-5"></a>**[5] `gen_ai.tool.call.id`:**
 
-**[7] `gen_ai.tool.call.id`:** This attribute SHOULD be set to the identifier received from the model or provider
+**Requirement level:** If and only if the model or provider supplied a tool call identifier.
+
+**Note:** This attribute SHOULD be set to the identifier received from the model or provider
 if and only if one was supplied.
 
-**[8] `gen_ai.transfer.mode`:** When readily available from the instrumented library API or state, including when the transfer attempt fails.
+<a id="span.gen_ai.execute_tool-note-6"></a>**[6] `gen_ai.transfer.mode`:** When readily available from the instrumented library API or state, including when the transfer attempt fails.
 
-**[9] `gen_ai.transfer.target.name`:** When readily available from the instrumented library API or state, including when the transfer attempt fails.
+<a id="span.gen_ai.execute_tool-note-7"></a>**[7] `gen_ai.transfer.target.name`:** When readily available from the instrumented library API or state, including when the transfer attempt fails.
 
-**[10] `gen_ai.tool.description`:**
+<a id="span.gen_ai.execute_tool-note-8"></a>**[8] `gen_ai.tool.description`:**
 
 > [!WARNING]
 > This attribute may contain sensitive information.
 
-**[11] `gen_ai.tool.type`:** Extension: A tool executed on the agent-side to directly call external APIs, bridging the gap between the agent and real-world systems.
+<a id="span.gen_ai.execute_tool-note-9"></a>**[9] `gen_ai.tool.type`:** Extension: A tool executed on the agent-side to directly call external APIs, bridging the gap between the agent and real-world systems.
   Agent-side operations involve actions that are performed by the agent on the server or within the agent's controlled environment.
 Function: A tool executed on the client-side, where the agent generates parameters for a predefined function, and the client executes the logic.
   Client-side operations are actions taken on the user's end or within the client application.
 Datastore: A tool used by the agent to access and query structured or unstructured external data for retrieval-augmented tasks or knowledge updates.
 
-**[12] `gen_ai.tool.call.arguments`:**
+<a id="span.gen_ai.execute_tool-note-10"></a>**[10] `gen_ai.tool.call.arguments`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
 
 > [!WARNING]
 > This attribute may contain sensitive information.
@@ -176,7 +183,12 @@ deserialize it to an object.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-tool-call-arguments.json).
 
-**[13] `gen_ai.tool.call.result`:**
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
+<a id="span.gen_ai.execute_tool-note-11"></a>**[11] `gen_ai.tool.call.result`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
 
 > [!WARNING]
 > This attribute may contain sensitive information.
@@ -187,6 +199,8 @@ deserialize it to an object.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-tool-call-result.json).
 
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
 The following attributes can be important for making sampling decisions
 and SHOULD be provided **at span creation time** (if provided at all):
 
@@ -196,15 +210,7 @@ and SHOULD be provided **at span creation time** (if provided at all):
 * [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type)
 * [`gen_ai.transfer.target.name`](/docs/gen-ai/registry/README.md#gen-ai-transfer-target-name)
 
----
-
-`error.type` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
-
-| Value | Description | Stability |
-| --- | --- | --- |
-| `_OTHER` | A fallback error value to be used when the instrumentation doesn't define a custom value. | ![Stable](https://img.shields.io/badge/-stable-lightgreen) |
-
----
+<a id="gen-ai-transfer-mode-values"></a>
 
 `gen_ai.transfer.mode` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
 
@@ -246,35 +252,37 @@ Examples include:
 1. `{gen_ai.operation.name} {gen_ai.tool.name} {gen_ai.skill.name}`
 2. `{gen_ai.operation.name} {gen_ai.tool.name}`
 
-**Span kind** SHOULD be `INTERNAL`.
+**Requirement Level:** `Recommended`
 
-**Span status** SHOULD follow the [Recording Errors](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/recording-errors.md) document.
+**Span kind:** SHOULD be `INTERNAL`.
 
-**Requirement level:** [Recommended](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/signal-requirement-level.md).
+**Span status:** SHOULD follow the [Recording Errors](https://opentelemetry.io/docs/specs/semconv/general/recording-errors/) document.
 
 **Attributes:**
 
 | Key | Stability | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Value Type | Description | Example Values |
 | --- | --- | --- | --- | --- | --- |
-| [`gen_ai.operation.name`](/docs/gen-ai/registry/README.md#gen-ai-operation-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The name of the operation being performed. [1] | `chat`; `generate_content`; `realtime_inference` |
+| [`gen_ai.operation.name`](/docs/gen-ai/registry/README.md#gen-ai-operation-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The name of the operation being performed. [[1]](#span.gen_ai.execute_tool-note-1) | `chat`; `generate_content`; `realtime_inference` |
 | [`gen_ai.tool.name`](/docs/gen-ai/registry/README.md#gen-ai-tool-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | Name of the tool utilized by the agent. | `Flights` |
-| [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [2] | string | Describes a class of error the operation ended with. [3] | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
-| [`gen_ai.agent.name`](/docs/gen-ai/registry/README.md#gen-ai-agent-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` When applicable. | string | The human-readable name of the agent executing the tool. [4] | `Math Tutor`; `Fiction Writer` |
-| [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available. | string | The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation. [5] | `conv_5j66UpCpwteGg4YSxUnt7lPY` |
+| [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [[2]](#span.gen_ai.execute_tool-note-2) | string | Describes a class of error the operation ended with. [[2]](#span.gen_ai.execute_tool-note-2) | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
+| [`gen_ai.agent.name`](/docs/gen-ai/registry/README.md#gen-ai-agent-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` When applicable. | string | The human-readable name of the agent executing the tool. [[3]](#span.gen_ai.execute_tool-note-3) | `Math Tutor`; `Fiction Writer` |
+| [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available. | string | The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation. [[4]](#span.gen_ai.execute_tool-note-4) | `conv_5j66UpCpwteGg4YSxUnt7lPY` |
 | [`gen_ai.skill.name`](/docs/gen-ai/registry/README.md#gen-ai-skill-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If the skill name is available. | string | The name of the [Agent Skill](https://agentskills.io/specification#skill-md-format). | `code-review`; `pdf-processing` |
-| [`gen_ai.tool.call.id`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [6] | string | The tool call identifier supplied by the model or provider. [7] | `call_mszuSIzqtI65i1wAUOE8w5H4` |
-| [`gen_ai.skill.description`](/docs/gen-ai/registry/README.md#gen-ai-skill-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If the skill description is available. | string | The [description of the Agent Skill](https://agentskills.io/specification#skill-md-format). [8] | `Review a changelist against the team's review policy.` |
-| [`gen_ai.skill.source.uri`](/docs/gen-ai/registry/README.md#gen-ai-skill-source-uri) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If the skill source URI is available. | string | The source URI for loading the skill. [9] | `https://skills.example.com/code-review`; `gs://example-skills/code-review`; `file:///opt/skills/code-review` |
-| [`gen_ai.tool.description`](/docs/gen-ai/registry/README.md#gen-ai-tool-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | The tool description. [10] | `Multiply two numbers` |
-| [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | Type of the tool utilized by the agent [11] | `function`; `extension`; `datastore` |
-| [`gen_ai.tool.call.arguments`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-arguments) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | Parameters passed to the tool call. [12] | {<br>&nbsp;&nbsp;&nbsp;&nbsp;"location": "San Francisco?",<br>&nbsp;&nbsp;&nbsp;&nbsp;"date": "2025-10-01"<br>} |
-| [`gen_ai.tool.call.result`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-result) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The result returned by the tool call, if any, including results that indicate an error. [13] | {<br>&nbsp;&nbsp;"temperature_range": {<br>&nbsp;&nbsp;&nbsp;&nbsp;"high": 75,<br>&nbsp;&nbsp;&nbsp;&nbsp;"low": 60<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;"conditions": "sunny"<br>} |
+| [`gen_ai.tool.call.id`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[5]](#span.gen_ai.execute_tool-note-5) | string | The tool call identifier supplied by the model or provider. [[5]](#span.gen_ai.execute_tool-note-5) | `call_mszuSIzqtI65i1wAUOE8w5H4` |
+| [`gen_ai.skill.description`](/docs/gen-ai/registry/README.md#gen-ai-skill-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If the skill description is available. | string | The [description of the Agent Skill](https://agentskills.io/specification#skill-md-format). [[6]](#span.gen_ai.execute_tool-note-6) | `Review a changelist against the team's review policy.` |
+| [`gen_ai.skill.source.uri`](/docs/gen-ai/registry/README.md#gen-ai-skill-source-uri) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If the skill source URI is available. | string | The source URI for loading the skill. [[7]](#span.gen_ai.execute_tool-note-7) | `https://skills.example.com/code-review`; `gs://example-skills/code-review`; `file:///opt/skills/code-review` |
+| [`gen_ai.tool.description`](/docs/gen-ai/registry/README.md#gen-ai-tool-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | The tool description. [[8]](#span.gen_ai.execute_tool-note-8) | `Multiply two numbers` |
+| [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | Type of the tool utilized by the agent [[9]](#span.gen_ai.execute_tool-note-9) | `function`; `extension`; `datastore` |
+| [`gen_ai.tool.call.arguments`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-arguments) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | Parameters passed to the tool call. [[10]](#span.gen_ai.execute_tool-note-10) | <pre>{<br>    "location": "San Francisco?",<br>    "date": "2025-10-01"<br>}</pre> |
+| [`gen_ai.tool.call.result`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-result) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The result returned by the tool call, if any, including results that indicate an error. [[11]](#span.gen_ai.execute_tool-note-11) | <pre>{<br>  "temperature_range": {<br>    "high": 75,<br>    "low": 60<br>  },<br>  "conditions": "sunny"<br>}</pre> |
 
-**[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
+<a id="span.gen_ai.execute_tool-note-1"></a>**[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
 
-**[2] `error.type`:** If the tool call failed or its result object indicates an error.
+<a id="span.gen_ai.execute_tool-note-2"></a>**[2] `error.type`:**
 
-**[3] `error.type`:** If the tool call resulted in an exception, `error.type` SHOULD match
+**Requirement level:** If the tool call failed or its result object indicates an error.
+
+**Note:** If the tool call resulted in an exception, `error.type` SHOULD match
 the error code obtained from the exception, the canonical name of the
 exception, or another low-cardinality error identifier.
 
@@ -298,14 +306,14 @@ one is available, and to `_OTHER` otherwise.
 
 Instrumentations SHOULD document the list of errors they report.
 
-**[4] `gen_ai.agent.name`:** This attribute MUST have low cardinality. It is NOT RECOMMENDED to use
+<a id="span.gen_ai.execute_tool-note-3"></a>**[3] `gen_ai.agent.name`:** This attribute MUST have low cardinality. It is NOT RECOMMENDED to use
 instrumentation-time constants, framework defaults, or type names such as "StateGraph". When no meaningful,
 low-cardinality name is available, this attribute MUST NOT be captured by default.
 
 Semantic conventions for individual Generative AI frameworks SHOULD document
 how `gen_ai.agent.name` is recorded in the context of that framework.
 
-**[5] `gen_ai.conversation.id`:** Instrumentations SHOULD populate conversation id when they have an identifier
+<a id="span.gen_ai.execute_tool-note-4"></a>**[4] `gen_ai.conversation.id`:** Instrumentations SHOULD populate conversation id when they have an identifier
 for the conversation readily available for a given operation, for example:
 
 - when the client framework being instrumented manages conversation history
@@ -324,17 +332,19 @@ Application developers that manage conversation history MAY add conversation id 
 spans or logs using custom span or log record processors or hooks provided by instrumentation
 libraries.
 
-**[6] `gen_ai.tool.call.id`:** If and only if the model or provider supplied a tool call identifier.
+<a id="span.gen_ai.execute_tool-note-5"></a>**[5] `gen_ai.tool.call.id`:**
 
-**[7] `gen_ai.tool.call.id`:** This attribute SHOULD be set to the identifier received from the model or provider
+**Requirement level:** If and only if the model or provider supplied a tool call identifier.
+
+**Note:** This attribute SHOULD be set to the identifier received from the model or provider
 if and only if one was supplied.
 
-**[8] `gen_ai.skill.description`:**
+<a id="span.gen_ai.execute_tool-note-6"></a>**[6] `gen_ai.skill.description`:**
 
 > [!WARNING]
 > This attribute may contain sensitive information.
 
-**[9] `gen_ai.skill.source.uri`:** This SHOULD identify the skill source, not a temporary location where the
+<a id="span.gen_ai.execute_tool-note-7"></a>**[7] `gen_ai.skill.source.uri`:** This SHOULD identify the skill source, not a temporary location where the
 skill was materialized for execution.
 
 > [!WARNING]
@@ -343,18 +353,21 @@ skill was materialized for execution.
 Sensitive URI components, such as user information and access tokens in query
 parameters, SHOULD be scrubbed when instrumentations can identify them.
 
-**[10] `gen_ai.tool.description`:**
+<a id="span.gen_ai.execute_tool-note-8"></a>**[8] `gen_ai.tool.description`:**
 
 > [!WARNING]
 > This attribute may contain sensitive information.
 
-**[11] `gen_ai.tool.type`:** Extension: A tool executed on the agent-side to directly call external APIs, bridging the gap between the agent and real-world systems.
+<a id="span.gen_ai.execute_tool-note-9"></a>**[9] `gen_ai.tool.type`:** Extension: A tool executed on the agent-side to directly call external APIs, bridging the gap between the agent and real-world systems.
   Agent-side operations involve actions that are performed by the agent on the server or within the agent's controlled environment.
 Function: A tool executed on the client-side, where the agent generates parameters for a predefined function, and the client executes the logic.
   Client-side operations are actions taken on the user's end or within the client application.
 Datastore: A tool used by the agent to access and query structured or unstructured external data for retrieval-augmented tasks or knowledge updates.
 
-**[12] `gen_ai.tool.call.arguments`:**
+<a id="span.gen_ai.execute_tool-note-10"></a>**[10] `gen_ai.tool.call.arguments`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
 
 > [!WARNING]
 > This attribute may contain sensitive information.
@@ -365,7 +378,12 @@ deserialize it to an object.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-tool-call-arguments.json).
 
-**[13] `gen_ai.tool.call.result`:**
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
+<a id="span.gen_ai.execute_tool-note-11"></a>**[11] `gen_ai.tool.call.result`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
 
 > [!WARNING]
 > This attribute may contain sensitive information.
@@ -376,6 +394,8 @@ deserialize it to an object.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-tool-call-result.json).
 
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
 The following attributes can be important for making sampling decisions
 and SHOULD be provided **at span creation time** (if provided at all):
 
@@ -384,14 +404,6 @@ and SHOULD be provided **at span creation time** (if provided at all):
 * [`gen_ai.skill.name`](/docs/gen-ai/registry/README.md#gen-ai-skill-name)
 * [`gen_ai.tool.name`](/docs/gen-ai/registry/README.md#gen-ai-tool-name)
 * [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type)
-
----
-
-`error.type` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
-
-| Value | Description | Stability |
-| --- | --- | --- |
-| `_OTHER` | A fallback error value to be used when the instrumentation doesn't define a custom value. | ![Stable](https://img.shields.io/badge/-stable-lightgreen) |
 
 <!-- prettier-ignore-end -->
 <!-- END AUTOGENERATED TEXT -->
@@ -427,36 +439,38 @@ Examples include:
 
 The skill name SHOULD NOT be appended by itself.
 
-**Span kind** SHOULD be `INTERNAL`.
+**Requirement Level:** `Recommended`
 
-**Span status** SHOULD follow the [Recording Errors](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/recording-errors.md) document.
+**Span kind:** SHOULD be `INTERNAL`.
 
-**Requirement level:** [Recommended](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/signal-requirement-level.md).
+**Span status:** SHOULD follow the [Recording Errors](https://opentelemetry.io/docs/specs/semconv/general/recording-errors/) document.
 
 **Attributes:**
 
 | Key | Stability | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Value Type | Description | Example Values |
 | --- | --- | --- | --- | --- | --- |
-| [`gen_ai.operation.name`](/docs/gen-ai/registry/README.md#gen-ai-operation-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The name of the operation being performed. [1] | `chat`; `generate_content`; `realtime_inference` |
+| [`gen_ai.operation.name`](/docs/gen-ai/registry/README.md#gen-ai-operation-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The name of the operation being performed. [[1]](#span.gen_ai.execute_tool-note-1) | `chat`; `generate_content`; `realtime_inference` |
 | [`gen_ai.tool.name`](/docs/gen-ai/registry/README.md#gen-ai-tool-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | Name of the tool utilized by the agent. | `Flights` |
-| [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [2] | string | Describes a class of error the operation ended with. [3] | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
-| [`gen_ai.agent.name`](/docs/gen-ai/registry/README.md#gen-ai-agent-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` When applicable. | string | The human-readable name of the agent executing the tool. [4] | `Math Tutor`; `Fiction Writer` |
-| [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available. | string | The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation. [5] | `conv_5j66UpCpwteGg4YSxUnt7lPY` |
+| [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [[2]](#span.gen_ai.execute_tool-note-2) | string | Describes a class of error the operation ended with. [[2]](#span.gen_ai.execute_tool-note-2) | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
+| [`gen_ai.agent.name`](/docs/gen-ai/registry/README.md#gen-ai-agent-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` When applicable. | string | The human-readable name of the agent executing the tool. [[3]](#span.gen_ai.execute_tool-note-3) | `Math Tutor`; `Fiction Writer` |
+| [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available. | string | The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation. [[4]](#span.gen_ai.execute_tool-note-4) | `conv_5j66UpCpwteGg4YSxUnt7lPY` |
 | [`gen_ai.skill.name`](/docs/gen-ai/registry/README.md#gen-ai-skill-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If the skill name is available. | string | The name of the [Agent Skill](https://agentskills.io/specification#skill-md-format). | `code-review`; `pdf-processing` |
 | [`gen_ai.skill.resource.name`](/docs/gen-ai/registry/README.md#gen-ai-skill-resource-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If the skill resource name is available. | string | The skill-relative name of the resource (script, reference, or asset) being accessed or executed. | `references/review_policy.md`; `assets/report_template.html` |
-| [`gen_ai.tool.call.id`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [6] | string | The tool call identifier supplied by the model or provider. [7] | `call_mszuSIzqtI65i1wAUOE8w5H4` |
-| [`gen_ai.skill.description`](/docs/gen-ai/registry/README.md#gen-ai-skill-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If the skill description is available. | string | The [description of the Agent Skill](https://agentskills.io/specification#skill-md-format). [8] | `Review a changelist against the team's review policy.` |
-| [`gen_ai.skill.source.uri`](/docs/gen-ai/registry/README.md#gen-ai-skill-source-uri) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If the skill source URI is available. | string | The source URI for loading the skill. [9] | `https://skills.example.com/code-review`; `gs://example-skills/code-review`; `file:///opt/skills/code-review` |
-| [`gen_ai.tool.description`](/docs/gen-ai/registry/README.md#gen-ai-tool-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | The tool description. [10] | `Multiply two numbers` |
-| [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | Type of the tool utilized by the agent [11] | `function`; `extension`; `datastore` |
-| [`gen_ai.tool.call.arguments`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-arguments) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | Parameters passed to the tool call. [12] | {<br>&nbsp;&nbsp;&nbsp;&nbsp;"location": "San Francisco?",<br>&nbsp;&nbsp;&nbsp;&nbsp;"date": "2025-10-01"<br>} |
-| [`gen_ai.tool.call.result`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-result) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The result returned by the tool call, if any, including results that indicate an error. [13] | {<br>&nbsp;&nbsp;"temperature_range": {<br>&nbsp;&nbsp;&nbsp;&nbsp;"high": 75,<br>&nbsp;&nbsp;&nbsp;&nbsp;"low": 60<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;"conditions": "sunny"<br>} |
+| [`gen_ai.tool.call.id`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[5]](#span.gen_ai.execute_tool-note-5) | string | The tool call identifier supplied by the model or provider. [[5]](#span.gen_ai.execute_tool-note-5) | `call_mszuSIzqtI65i1wAUOE8w5H4` |
+| [`gen_ai.skill.description`](/docs/gen-ai/registry/README.md#gen-ai-skill-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If the skill description is available. | string | The [description of the Agent Skill](https://agentskills.io/specification#skill-md-format). [[6]](#span.gen_ai.execute_tool-note-6) | `Review a changelist against the team's review policy.` |
+| [`gen_ai.skill.source.uri`](/docs/gen-ai/registry/README.md#gen-ai-skill-source-uri) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If the skill source URI is available. | string | The source URI for loading the skill. [[7]](#span.gen_ai.execute_tool-note-7) | `https://skills.example.com/code-review`; `gs://example-skills/code-review`; `file:///opt/skills/code-review` |
+| [`gen_ai.tool.description`](/docs/gen-ai/registry/README.md#gen-ai-tool-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | The tool description. [[8]](#span.gen_ai.execute_tool-note-8) | `Multiply two numbers` |
+| [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | Type of the tool utilized by the agent [[9]](#span.gen_ai.execute_tool-note-9) | `function`; `extension`; `datastore` |
+| [`gen_ai.tool.call.arguments`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-arguments) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | Parameters passed to the tool call. [[10]](#span.gen_ai.execute_tool-note-10) | <pre>{<br>    "location": "San Francisco?",<br>    "date": "2025-10-01"<br>}</pre> |
+| [`gen_ai.tool.call.result`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-result) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The result returned by the tool call, if any, including results that indicate an error. [[11]](#span.gen_ai.execute_tool-note-11) | <pre>{<br>  "temperature_range": {<br>    "high": 75,<br>    "low": 60<br>  },<br>  "conditions": "sunny"<br>}</pre> |
 
-**[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
+<a id="span.gen_ai.execute_tool-note-1"></a>**[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
 
-**[2] `error.type`:** If the tool call failed or its result object indicates an error.
+<a id="span.gen_ai.execute_tool-note-2"></a>**[2] `error.type`:**
 
-**[3] `error.type`:** If the tool call resulted in an exception, `error.type` SHOULD match
+**Requirement level:** If the tool call failed or its result object indicates an error.
+
+**Note:** If the tool call resulted in an exception, `error.type` SHOULD match
 the error code obtained from the exception, the canonical name of the
 exception, or another low-cardinality error identifier.
 
@@ -480,14 +494,14 @@ one is available, and to `_OTHER` otherwise.
 
 Instrumentations SHOULD document the list of errors they report.
 
-**[4] `gen_ai.agent.name`:** This attribute MUST have low cardinality. It is NOT RECOMMENDED to use
+<a id="span.gen_ai.execute_tool-note-3"></a>**[3] `gen_ai.agent.name`:** This attribute MUST have low cardinality. It is NOT RECOMMENDED to use
 instrumentation-time constants, framework defaults, or type names such as "StateGraph". When no meaningful,
 low-cardinality name is available, this attribute MUST NOT be captured by default.
 
 Semantic conventions for individual Generative AI frameworks SHOULD document
 how `gen_ai.agent.name` is recorded in the context of that framework.
 
-**[5] `gen_ai.conversation.id`:** Instrumentations SHOULD populate conversation id when they have an identifier
+<a id="span.gen_ai.execute_tool-note-4"></a>**[4] `gen_ai.conversation.id`:** Instrumentations SHOULD populate conversation id when they have an identifier
 for the conversation readily available for a given operation, for example:
 
 - when the client framework being instrumented manages conversation history
@@ -506,17 +520,19 @@ Application developers that manage conversation history MAY add conversation id 
 spans or logs using custom span or log record processors or hooks provided by instrumentation
 libraries.
 
-**[6] `gen_ai.tool.call.id`:** If and only if the model or provider supplied a tool call identifier.
+<a id="span.gen_ai.execute_tool-note-5"></a>**[5] `gen_ai.tool.call.id`:**
 
-**[7] `gen_ai.tool.call.id`:** This attribute SHOULD be set to the identifier received from the model or provider
+**Requirement level:** If and only if the model or provider supplied a tool call identifier.
+
+**Note:** This attribute SHOULD be set to the identifier received from the model or provider
 if and only if one was supplied.
 
-**[8] `gen_ai.skill.description`:**
+<a id="span.gen_ai.execute_tool-note-6"></a>**[6] `gen_ai.skill.description`:**
 
 > [!WARNING]
 > This attribute may contain sensitive information.
 
-**[9] `gen_ai.skill.source.uri`:** This SHOULD identify the skill source, not a temporary location where the
+<a id="span.gen_ai.execute_tool-note-7"></a>**[7] `gen_ai.skill.source.uri`:** This SHOULD identify the skill source, not a temporary location where the
 skill was materialized for execution.
 
 > [!WARNING]
@@ -525,18 +541,21 @@ skill was materialized for execution.
 Sensitive URI components, such as user information and access tokens in query
 parameters, SHOULD be scrubbed when instrumentations can identify them.
 
-**[10] `gen_ai.tool.description`:**
+<a id="span.gen_ai.execute_tool-note-8"></a>**[8] `gen_ai.tool.description`:**
 
 > [!WARNING]
 > This attribute may contain sensitive information.
 
-**[11] `gen_ai.tool.type`:** Extension: A tool executed on the agent-side to directly call external APIs, bridging the gap between the agent and real-world systems.
+<a id="span.gen_ai.execute_tool-note-9"></a>**[9] `gen_ai.tool.type`:** Extension: A tool executed on the agent-side to directly call external APIs, bridging the gap between the agent and real-world systems.
   Agent-side operations involve actions that are performed by the agent on the server or within the agent's controlled environment.
 Function: A tool executed on the client-side, where the agent generates parameters for a predefined function, and the client executes the logic.
   Client-side operations are actions taken on the user's end or within the client application.
 Datastore: A tool used by the agent to access and query structured or unstructured external data for retrieval-augmented tasks or knowledge updates.
 
-**[12] `gen_ai.tool.call.arguments`:**
+<a id="span.gen_ai.execute_tool-note-10"></a>**[10] `gen_ai.tool.call.arguments`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
 
 > [!WARNING]
 > This attribute may contain sensitive information.
@@ -547,7 +566,12 @@ deserialize it to an object.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-tool-call-arguments.json).
 
-**[13] `gen_ai.tool.call.result`:**
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
+<a id="span.gen_ai.execute_tool-note-11"></a>**[11] `gen_ai.tool.call.result`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
 
 > [!WARNING]
 > This attribute may contain sensitive information.
@@ -558,6 +582,8 @@ deserialize it to an object.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-tool-call-result.json).
 
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
 The following attributes can be important for making sampling decisions
 and SHOULD be provided **at span creation time** (if provided at all):
 
@@ -567,14 +593,6 @@ and SHOULD be provided **at span creation time** (if provided at all):
 * [`gen_ai.skill.resource.name`](/docs/gen-ai/registry/README.md#gen-ai-skill-resource-name)
 * [`gen_ai.tool.name`](/docs/gen-ai/registry/README.md#gen-ai-tool-name)
 * [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type)
-
----
-
-`error.type` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
-
-| Value | Description | Stability |
-| --- | --- | --- |
-| `_OTHER` | A fallback error value to be used when the instrumentation doesn't define a custom value. | ![Stable](https://img.shields.io/badge/-stable-lightgreen) |
 
 <!-- prettier-ignore-end -->
 <!-- END AUTOGENERATED TEXT -->
@@ -624,39 +642,41 @@ for each observed command, script, or process execution.
 
 The skill name SHOULD NOT be appended without the resource name.
 
-**Span kind** SHOULD be `INTERNAL`.
+**Requirement Level:** `Recommended`
 
-**Span status** SHOULD follow the [Recording Errors](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/recording-errors.md) document.
+**Span kind:** SHOULD be `INTERNAL`.
 
-**Requirement level:** [Recommended](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/signal-requirement-level.md).
+**Span status:** SHOULD follow the [Recording Errors](https://opentelemetry.io/docs/specs/semconv/general/recording-errors/) document.
 
 **Attributes:**
 
 | Key | Stability | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Value Type | Description | Example Values |
 | --- | --- | --- | --- | --- | --- |
-| [`gen_ai.operation.name`](/docs/gen-ai/registry/README.md#gen-ai-operation-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The name of the operation being performed. [1] | `chat`; `generate_content`; `realtime_inference` |
+| [`gen_ai.operation.name`](/docs/gen-ai/registry/README.md#gen-ai-operation-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | The name of the operation being performed. [[1]](#span.gen_ai.execute_tool-note-1) | `chat`; `generate_content`; `realtime_inference` |
 | [`gen_ai.tool.name`](/docs/gen-ai/registry/README.md#gen-ai-tool-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Required` | string | Name of the tool utilized by the agent. | `Flights` |
-| [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [2] | string | Describes a class of error the operation ended with. [3] | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
-| [`gen_ai.agent.name`](/docs/gen-ai/registry/README.md#gen-ai-agent-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` When applicable. | string | The human-readable name of the agent executing the tool. [4] | `Math Tutor`; `Fiction Writer` |
-| [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available. | string | The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation. [5] | `conv_5j66UpCpwteGg4YSxUnt7lPY` |
-| [`gen_ai.skill.name`](/docs/gen-ai/registry/README.md#gen-ai-skill-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [6] | string | The name of the [Agent Skill](https://agentskills.io/specification#skill-md-format). | `code-review`; `pdf-processing` |
-| [`gen_ai.skill.resource.name`](/docs/gen-ai/registry/README.md#gen-ai-skill-resource-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [7] | string | The skill-relative name of the resource (script, reference, or asset) being accessed or executed. | `references/review_policy.md`; `assets/report_template.html` |
-| [`gen_ai.tool.call.id`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [8] | string | The tool call identifier supplied by the model or provider. [9] | `call_mszuSIzqtI65i1wAUOE8w5H4` |
-| [`process.executable.name`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/process.md) | ![Release Candidate](https://img.shields.io/badge/-rc-mediumorchid) | `Conditionally Required` [10] | string | The name of the process executable. On Linux based systems, this SHOULD be set to the base name of the target of `/proc/[pid]/exe`. On Windows, this SHOULD be set to the base name of `GetProcessImageFileNameW`. | `otelcol` |
-| [`process.exit.code`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/process.md) | ![Release Candidate](https://img.shields.io/badge/-rc-mediumorchid) | `Conditionally Required` [11] | int | The exit code of the process. | `127` |
-| [`gen_ai.skill.description`](/docs/gen-ai/registry/README.md#gen-ai-skill-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` [12] | string | The [description of the Agent Skill](https://agentskills.io/specification#skill-md-format). [13] | `Review a changelist against the team's review policy.` |
-| [`gen_ai.skill.source.uri`](/docs/gen-ai/registry/README.md#gen-ai-skill-source-uri) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` [14] | string | The source URI for loading the skill. [15] | `https://skills.example.com/code-review`; `gs://example-skills/code-review`; `file:///opt/skills/code-review` |
-| [`gen_ai.tool.description`](/docs/gen-ai/registry/README.md#gen-ai-tool-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | The tool description. [16] | `Multiply two numbers` |
-| [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | Type of the tool utilized by the agent [17] | `function`; `extension`; `datastore` |
-| [`process.executable.path`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/process.md) | ![Release Candidate](https://img.shields.io/badge/-rc-mediumorchid) | `Recommended` [18] | string | The full path to the process executable. On Linux based systems, can be set to the target of `proc/[pid]/exe`. On Windows, can be set to the result of `GetProcessImageFileNameW`. | `/usr/bin/cmd/otelcol` |
-| [`gen_ai.tool.call.arguments`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-arguments) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | Parameters passed to the tool call. [19] | {<br>&nbsp;&nbsp;&nbsp;&nbsp;"location": "San Francisco?",<br>&nbsp;&nbsp;&nbsp;&nbsp;"date": "2025-10-01"<br>} |
-| [`gen_ai.tool.call.result`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-result) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The result returned by the tool call, if any, including results that indicate an error. [20] | {<br>&nbsp;&nbsp;"temperature_range": {<br>&nbsp;&nbsp;&nbsp;&nbsp;"high": 75,<br>&nbsp;&nbsp;&nbsp;&nbsp;"low": 60<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;"conditions": "sunny"<br>} |
+| [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [[2]](#span.gen_ai.execute_tool-note-2) | string | Describes a class of error the operation ended with. [[2]](#span.gen_ai.execute_tool-note-2) | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
+| [`gen_ai.agent.name`](/docs/gen-ai/registry/README.md#gen-ai-agent-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` When applicable. | string | The human-readable name of the agent executing the tool. [[3]](#span.gen_ai.execute_tool-note-3) | `Math Tutor`; `Fiction Writer` |
+| [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available. | string | The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation. [[4]](#span.gen_ai.execute_tool-note-4) | `conv_5j66UpCpwteGg4YSxUnt7lPY` |
+| [`gen_ai.skill.name`](/docs/gen-ai/registry/README.md#gen-ai-skill-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[5]](#span.gen_ai.execute_tool-note-5) | string | The name of the [Agent Skill](https://agentskills.io/specification#skill-md-format). | `code-review`; `pdf-processing` |
+| [`gen_ai.skill.resource.name`](/docs/gen-ai/registry/README.md#gen-ai-skill-resource-name) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[6]](#span.gen_ai.execute_tool-note-6) | string | The skill-relative name of the resource (script, reference, or asset) being accessed or executed. | `references/review_policy.md`; `assets/report_template.html` |
+| [`gen_ai.tool.call.id`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-id) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` [[7]](#span.gen_ai.execute_tool-note-7) | string | The tool call identifier supplied by the model or provider. [[7]](#span.gen_ai.execute_tool-note-7) | `call_mszuSIzqtI65i1wAUOE8w5H4` |
+| [`process.executable.name`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/process.md) | ![Release Candidate](https://img.shields.io/badge/-rc-mediumorchid) | `Conditionally Required` [[8]](#span.gen_ai.execute_tool-note-8) | string | The name of the process executable. On Linux based systems, this SHOULD be set to the base name of the target of `/proc/[pid]/exe`. On Windows, this SHOULD be set to the base name of `GetProcessImageFileNameW`. | `otelcol` |
+| [`process.exit.code`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/process.md) | ![Release Candidate](https://img.shields.io/badge/-rc-mediumorchid) | `Conditionally Required` [[9]](#span.gen_ai.execute_tool-note-9) | int | The exit code of the process. | `127` |
+| [`gen_ai.skill.description`](/docs/gen-ai/registry/README.md#gen-ai-skill-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` [[10]](#span.gen_ai.execute_tool-note-10) | string | The [description of the Agent Skill](https://agentskills.io/specification#skill-md-format). [[10]](#span.gen_ai.execute_tool-note-10) | `Review a changelist against the team's review policy.` |
+| [`gen_ai.skill.source.uri`](/docs/gen-ai/registry/README.md#gen-ai-skill-source-uri) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` [[11]](#span.gen_ai.execute_tool-note-11) | string | The source URI for loading the skill. [[11]](#span.gen_ai.execute_tool-note-11) | `https://skills.example.com/code-review`; `gs://example-skills/code-review`; `file:///opt/skills/code-review` |
+| [`gen_ai.tool.description`](/docs/gen-ai/registry/README.md#gen-ai-tool-description) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | The tool description. [[12]](#span.gen_ai.execute_tool-note-12) | `Multiply two numbers` |
+| [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` If available. | string | Type of the tool utilized by the agent [[13]](#span.gen_ai.execute_tool-note-13) | `function`; `extension`; `datastore` |
+| [`process.executable.path`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/process.md) | ![Release Candidate](https://img.shields.io/badge/-rc-mediumorchid) | `Recommended` [[14]](#span.gen_ai.execute_tool-note-14) | string | The full path to the process executable. On Linux based systems, can be set to the target of `proc/[pid]/exe`. On Windows, can be set to the result of `GetProcessImageFileNameW`. | `/usr/bin/cmd/otelcol` |
+| [`gen_ai.tool.call.arguments`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-arguments) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | Parameters passed to the tool call. [[15]](#span.gen_ai.execute_tool-note-15) | <pre>{<br>    "location": "San Francisco?",<br>    "date": "2025-10-01"<br>}</pre> |
+| [`gen_ai.tool.call.result`](/docs/gen-ai/registry/README.md#gen-ai-tool-call-result) | ![Development](https://img.shields.io/badge/-development-blue) | `Opt-In` | any | The result returned by the tool call, if any, including results that indicate an error. [[16]](#span.gen_ai.execute_tool-note-16) | <pre>{<br>  "temperature_range": {<br>    "high": 75,<br>    "low": 60<br>  },<br>  "conditions": "sunny"<br>}</pre> |
 
-**[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
+<a id="span.gen_ai.execute_tool-note-1"></a>**[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
 
-**[2] `error.type`:** If the tool call failed or its result object indicates an error.
+<a id="span.gen_ai.execute_tool-note-2"></a>**[2] `error.type`:**
 
-**[3] `error.type`:** If the tool call resulted in an exception, `error.type` SHOULD match
+**Requirement level:** If the tool call failed or its result object indicates an error.
+
+**Note:** If the tool call resulted in an exception, `error.type` SHOULD match
 the error code obtained from the exception, the canonical name of the
 exception, or another low-cardinality error identifier.
 
@@ -680,14 +700,14 @@ one is available, and to `_OTHER` otherwise.
 
 Instrumentations SHOULD document the list of errors they report.
 
-**[4] `gen_ai.agent.name`:** This attribute MUST have low cardinality. It is NOT RECOMMENDED to use
+<a id="span.gen_ai.execute_tool-note-3"></a>**[3] `gen_ai.agent.name`:** This attribute MUST have low cardinality. It is NOT RECOMMENDED to use
 instrumentation-time constants, framework defaults, or type names such as "StateGraph". When no meaningful,
 low-cardinality name is available, this attribute MUST NOT be captured by default.
 
 Semantic conventions for individual Generative AI frameworks SHOULD document
 how `gen_ai.agent.name` is recorded in the context of that framework.
 
-**[5] `gen_ai.conversation.id`:** Instrumentations SHOULD populate conversation id when they have an identifier
+<a id="span.gen_ai.execute_tool-note-4"></a>**[4] `gen_ai.conversation.id`:** Instrumentations SHOULD populate conversation id when they have an identifier
 for the conversation readily available for a given operation, for example:
 
 - when the client framework being instrumented manages conversation history
@@ -706,29 +726,35 @@ Application developers that manage conversation history MAY add conversation id 
 spans or logs using custom span or log record processors or hooks provided by instrumentation
 libraries.
 
-**[6] `gen_ai.skill.name`:** If the command is associated with a skill and its name is available.
+<a id="span.gen_ai.execute_tool-note-5"></a>**[5] `gen_ai.skill.name`:** If the command is associated with a skill and its name is available.
 
-**[7] `gen_ai.skill.resource.name`:** If the command executes a named skill resource and the name is available.
+<a id="span.gen_ai.execute_tool-note-6"></a>**[6] `gen_ai.skill.resource.name`:** If the command executes a named skill resource and the name is available.
 
-**[8] `gen_ai.tool.call.id`:** If and only if the model or provider supplied a tool call identifier.
+<a id="span.gen_ai.execute_tool-note-7"></a>**[7] `gen_ai.tool.call.id`:**
 
-**[9] `gen_ai.tool.call.id`:** This attribute SHOULD be set to the identifier received from the model or provider
+**Requirement level:** If and only if the model or provider supplied a tool call identifier.
+
+**Note:** This attribute SHOULD be set to the identifier received from the model or provider
 if and only if one was supplied.
 
-**[10] `process.executable.name`:** If the tool directly executes a single process and the executable name is available.
+<a id="span.gen_ai.execute_tool-note-8"></a>**[8] `process.executable.name`:** If the tool directly executes a single process and the executable name is available.
 
-**[11] `process.exit.code`:** If the tool reports a single command or process exit code.
+<a id="span.gen_ai.execute_tool-note-9"></a>**[9] `process.exit.code`:** If the tool reports a single command or process exit code.
 
-**[12] `gen_ai.skill.description`:** If the command is associated with a skill and its description is available.
+<a id="span.gen_ai.execute_tool-note-10"></a>**[10] `gen_ai.skill.description`:**
 
-**[13] `gen_ai.skill.description`:**
+**Requirement level:** If the command is associated with a skill and its description is available.
+
+**Note:**
 
 > [!WARNING]
 > This attribute may contain sensitive information.
 
-**[14] `gen_ai.skill.source.uri`:** If the command is associated with a skill and its source URI is available.
+<a id="span.gen_ai.execute_tool-note-11"></a>**[11] `gen_ai.skill.source.uri`:**
 
-**[15] `gen_ai.skill.source.uri`:** This SHOULD identify the skill source, not a temporary location where the
+**Requirement level:** If the command is associated with a skill and its source URI is available.
+
+**Note:** This SHOULD identify the skill source, not a temporary location where the
 skill was materialized for execution.
 
 > [!WARNING]
@@ -737,20 +763,23 @@ skill was materialized for execution.
 Sensitive URI components, such as user information and access tokens in query
 parameters, SHOULD be scrubbed when instrumentations can identify them.
 
-**[16] `gen_ai.tool.description`:**
+<a id="span.gen_ai.execute_tool-note-12"></a>**[12] `gen_ai.tool.description`:**
 
 > [!WARNING]
 > This attribute may contain sensitive information.
 
-**[17] `gen_ai.tool.type`:** Extension: A tool executed on the agent-side to directly call external APIs, bridging the gap between the agent and real-world systems.
+<a id="span.gen_ai.execute_tool-note-13"></a>**[13] `gen_ai.tool.type`:** Extension: A tool executed on the agent-side to directly call external APIs, bridging the gap between the agent and real-world systems.
   Agent-side operations involve actions that are performed by the agent on the server or within the agent's controlled environment.
 Function: A tool executed on the client-side, where the agent generates parameters for a predefined function, and the client executes the logic.
   Client-side operations are actions taken on the user's end or within the client application.
 Datastore: A tool used by the agent to access and query structured or unstructured external data for retrieval-augmented tasks or knowledge updates.
 
-**[18] `process.executable.path`:** If the tool directly executes a single process and the executable path is available.
+<a id="span.gen_ai.execute_tool-note-14"></a>**[14] `process.executable.path`:** If the tool directly executes a single process and the executable path is available.
 
-**[19] `gen_ai.tool.call.arguments`:**
+<a id="span.gen_ai.execute_tool-note-15"></a>**[15] `gen_ai.tool.call.arguments`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
 
 > [!WARNING]
 > This attribute may contain sensitive information.
@@ -761,7 +790,12 @@ deserialize it to an object.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-tool-call-arguments.json).
 
-**[20] `gen_ai.tool.call.result`:**
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
+<a id="span.gen_ai.execute_tool-note-16"></a>**[16] `gen_ai.tool.call.result`:**
+
+> [!WARNING]
+> This attribute may contain large values. Applications should configure the OpenTelemetry SDK [attribute value limits](https://opentelemetry.io/docs/specs/otel/common/#attribute-limits). Instrumentations SHOULD additionally enforce an implementation-specific size limit before constructing or recording the value to avoid unbounded memory consumption.
 
 > [!WARNING]
 > This attribute may contain sensitive information.
@@ -772,6 +806,8 @@ deserialize it to an object.
 
 This attribute MUST be recorded as an [AnyValue](https://opentelemetry.io/docs/specs/otel/common/#anyvalue) conforming to its [JSON schema](/model/gen-ai/gen-ai-tool-call-result.json).
 
+When the attribute is recorded on events, it MUST be recorded in structured form. When recorded on spans, it MAY be recorded as a JSON string if structured format is not supported and SHOULD be recorded in structured form otherwise.
+
 The following attributes can be important for making sampling decisions
 and SHOULD be provided **at span creation time** (if provided at all):
 
@@ -781,14 +817,6 @@ and SHOULD be provided **at span creation time** (if provided at all):
 * [`gen_ai.skill.resource.name`](/docs/gen-ai/registry/README.md#gen-ai-skill-resource-name)
 * [`gen_ai.tool.name`](/docs/gen-ai/registry/README.md#gen-ai-tool-name)
 * [`gen_ai.tool.type`](/docs/gen-ai/registry/README.md#gen-ai-tool-type)
-
----
-
-`error.type` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
-
-| Value | Description | Stability |
-| --- | --- | --- |
-| `_OTHER` | A fallback error value to be used when the instrumentation doesn't define a custom value. | ![Stable](https://img.shields.io/badge/-stable-lightgreen) |
 
 <!-- prettier-ignore-end -->
 <!-- END AUTOGENERATED TEXT -->

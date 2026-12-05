@@ -2,8 +2,17 @@
 {%- if attr.level == "recommended" %}`Recommended`
 {% elif attr.level == "required" %}`Required`
 {% elif attr.level == "opt_in" %}`Opt-In`
-{% elif attr.level is mapping and attr.level.conditionally_required %}`Conditionally Required`{{ notes.add_with_limit({"note": attr.level.conditionally_required, "name": attr.name}) }}
-{% elif attr.level is mapping and attr.level.recommended %}`Recommended`{{ notes.add_with_limit({"note": attr.level.recommended, "name": attr.name}) }}
+{% elif attr.level is mapping and attr.level.conditionally_required %}`Conditionally Required`{{ notes.add_with_limit({"note": attr.level.conditionally_required, "name": attr.name, "label": "Requirement level"}) }}
+{% elif attr.level is mapping and attr.level.recommended %}`Recommended`{{ notes.add_with_limit({"note": attr.level.recommended, "name": attr.name, "label": "Requirement level"}) }}
 {% else %}{{ attr.level }}
 {%- endif %}
 {% endmacro %}
+
+{# Signal-level requirement (span/metric/event/entity). Only `recommended`
+   (the default when the model omits it) and `opt_in` are valid. #}
+{% macro signal_level(level) -%}
+{%- if level == "opt_in" %}`Opt-In`
+{%- elif level and level != "recommended" %}`{{ level }}`
+{%- else %}`Recommended`
+{%- endif %}
+{%- endmacro %}

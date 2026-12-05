@@ -1,19 +1,22 @@
-# Local v2 markdown templates. See plan at .claude/plans/encapsulated-exploring-flamingo.md.
+# Markdown templates for the generated registry (`docs/<namespace>/registry/`)
+# and for `<!-- weaver ... -->` snippets in hand-written docs.
 #
-# Filters operate on the resolved registry that `weaver registry generate --v2`
-# hands to templates. Shape:
-#   .registry.attributes -- fully inlined attribute objects, contains only
-#                           locally-owned attributes (verified empirically).
-#   .registry.{spans,metrics,events,attribute_groups,entities} -- local signals.
-#   .refinements.{spans,metrics,events,...} -- refinement definitions.
-#   .schema_url -- the local registry's schema URL.
-# Each attribute carries `provenance.path` pointing at the model file.
+# Helpers are copied from opentelemetry-weaver-packages templates/docs/markdown
+# at commit 40f160908195fe8042daeaddfdc6e7e2036aa986. Copied files are kept
+# as-is so they are easy to update; files with local changes say so in their
+# first line. Local-only: weaver.yaml, jq/docs.jq, operations.j2,
+# registry_readme.md.j2, signal_page.md.j2, signal_macros.j2, signal_table.j2,
+# attribute_registry.j2.
 #
-# Namespace bucketing: split the attribute key on `.` and group by the first
-# segment. `aws.bedrock.*` therefore lands under "aws"; refine by hand-list if
-# we ever need finer granularity.
+# Namespace bucketing: split the id on `.` and group by the first segment.
+# `aws.bedrock.*` therefore lands under "aws".
 params:
+  registry_base_url: /docs
+  otel_requirement_level_url: https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/
   otel_naming_recommendations_url: https://opentelemetry.io/docs/specs/semconv/general/naming/#recommendations-for-application-developers
+  otel_recording_errors_url: https://opentelemetry.io/docs/specs/semconv/general/recording-errors/
+  otel_span_guidelines_url: https://opentelemetry.io/docs/specs/otel/trace/api/#span
+  otel_attribute_limits_url: https://opentelemetry.io/docs/specs/otel/common/#attribute-limits
 
 jq_modules:
   - jq/docs.jq
@@ -39,3 +42,7 @@ acronyms:
   - GenAI
   - MCP
   - OpenAI
+
+text_maps:
+  namespace_mapping:
+    gen_ai: GenAI

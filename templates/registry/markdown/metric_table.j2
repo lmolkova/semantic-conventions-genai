@@ -1,25 +1,29 @@
+{#- Copied from opentelemetry-weaver-packages templates/docs/markdown/metric_table.j2 (see weaver.yaml for the commit). Local change: renders histogram bucket boundaries from `code_generation.explicit_bucket_boundaries`. -#}
 {% import 'stability.j2' as stability %}
 {% import 'notes.j2' as notes %}
+{% import 'table_cell.j2' as cell %}
 {% import 'metric_macros.j2' as metrics %}
-{% import 'signal_requirement_level.j2' as sr %}
+{% import 'requirement.j2' as requirement %}
+{% import 'entity_macros.j2' as entities %}
 
-{# v2 metric objects expose: name, instrument, unit, brief, note, stability, attributes, entity_associations. #}
-{% macro header(group) -%}
-{{ sr.render(group.requirement_level) }}
-{%- endmacro %}
+{# v2 metric objects expose: name, instrument, unit, brief, note, stability, attributes, entity_associations.
+   Each `import 'notes.j2'` has its own footnote counter, so pass the page's
+   `notes` (shared with attribute_table) to keep footnote numbers unique. #}
+{% macro generate(group, shared_notes=none) %}{% if shared_notes %}{{ table(group, shared_notes) }}{% else %}{{ table(group, notes) }}{% endif %}{% endmacro %}
 
 {#- `code_generation.explicit_bucket_boundaries` holds the histogram's advisory bucket
    boundaries until weaver supports them natively: https://github.com/open-telemetry/weaver/issues/1953 -#}
 {% macro boundaries(group) -%}
 {%- set b = group.annotations.code_generation.explicit_bucket_boundaries if group.annotations and group.annotations.code_generation else none -%}
-{%- if b %}This metric SHOULD be specified with [ExplicitBucketBoundaries](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.55.0/specification/metrics/api.md#instrument-advisory-parameters) of `[{{ b | join(", ") }}]`.
+{%- if b %}
 
-{% endif -%}
+This metric SHOULD be specified with [ExplicitBucketBoundaries](https://github.com/open-telemetry/opentelemetry-specification/blob/v1.55.0/specification/metrics/api.md#instrument-advisory-parameters) of `[{{ b | join(", ") }}]`.
+{%- endif -%}
 {%- endmacro %}
 
-{% macro generate(group) %}| Name | Instrument Type | Unit (UCUM) | Description | Stability | Entity Associations |
+{% macro table(group, notes) %}{{ notes.scope("metric." ~ group.name) }}| Name | Instrument Type | Unit (UCUM) | Description | Stability | Entity Associations |
 | -------- | --------------- | ----------- | -------------- | --------- | ------ |
-| `{{ group.name }}` | {{ metrics.instrument(group.instrument) | trim }} | `{{ group.unit }}` | {{ group.brief | trim }}{{ notes.add({"note": group.note}) }} | {{ stability.badge(group.stability, group.deprecated, group.brief) | trim }} | {% if group.entity_associations %}{% for e in group.entity_associations %}{% if not loop.first %}; {% endif %}`{{ e | trim }}`{% endfor %} {% endif %}|
-{{ notes.render() }}
-{{ boundaries(group) }}{{ header(group) }}
-{% endmacro %}
+| `{{ group.name }}` | {{ metrics.instrument(group.instrument) | trim }} | `{{ group.unit }}` | {{ cell.render(group.brief) }}{{ notes.add({"note": group.note}) }} | {{ stability.badge(group) | trim }} | {{ entities.associations_cell(group.entity_associations, notes) }} |
+
+**Requirement Level:** {{ requirement.signal_level(group.requirement_level) }}{{ boundaries(group) }}
+{{ notes.render() }}{% endmacro %}

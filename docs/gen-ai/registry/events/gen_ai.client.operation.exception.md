@@ -7,7 +7,7 @@
 
 **Status:** ![Development](https://img.shields.io/badge/-development-blue)
 
-The event name MUST be `gen_ai.client.operation.exception`.
+**Event name:** MUST be `gen_ai.client.operation.exception`.
 
 This event represents an exception that occurred during a Generative AI client operation other than inference, embeddings, agent invocation, or response fetching, such as API errors, rate limiting, model errors, timeouts, or other errors that prevent the operation from completing successfully.
 
@@ -19,27 +19,31 @@ For fetch response operations, instrumentations SHOULD record `gen_ai.client.fet
 Instrumentations SHOULD set the severity to WARN (severity number 13) when recording this event.
 Instrumentations MAY provide a configuration option to populate exception events with the attributes captured on the corresponding Generative AI client span.
 
-**Requirement level:** [Recommended](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/general/signal-requirement-level.md).
+**Requirement Level:** `Recommended`
 
 **Attributes:**
 
 | Key | Stability | [Requirement Level](https://opentelemetry.io/docs/specs/semconv/general/attribute-requirement-level/) | Value Type | Description | Example Values |
 | --- | --- | --- | --- | --- | --- |
-| [`exception.message`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/exception.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [1] | string | The exception message. [2] | `Division by zero`; `Can't convert 'int' object to str implicitly` |
-| [`exception.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/exception.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [3] | string | The type of the exception (its fully-qualified class name, if applicable). The dynamic type of the exception should be preferred over the static type in languages that support it. [4] | `java.net.ConnectException`; `OSError` |
+| [`exception.message`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/exception.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [[1]](#event.gen_ai.client.operation.exception-note-1) | string | The exception message. [[1]](#event.gen_ai.client.operation.exception-note-1) | `Division by zero`; `Can't convert 'int' object to str implicitly` |
+| [`exception.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/exception.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` [[2]](#event.gen_ai.client.operation.exception-note-2) | string | The type of the exception (its fully-qualified class name, if applicable). The dynamic type of the exception should be preferred over the static type in languages that support it. [[2]](#event.gen_ai.client.operation.exception-note-2) | `java.net.ConnectException`; `OSError` |
 | [`exception.stacktrace`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/exception.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Recommended` | string | A stacktrace as a string in the natural representation for the language runtime. The representation is to be determined and documented by each language SIG. | `Exception in thread "main" java.lang.RuntimeException: Test exception\n at com.example.GenerateTrace.methodB(GenerateTrace.java:13)\n at com.example.GenerateTrace.methodA(GenerateTrace.java:9)\n at com.example.GenerateTrace.main(GenerateTrace.java:5)` |
 
-**[1] `exception.message`:** Required if `exception.type` is not set, recommended otherwise.
+<a id="event.gen_ai.client.operation.exception-note-1"></a>**[1] `exception.message`:**
 
-**[2] `exception.message`:**
+**Requirement level:** Required if `exception.type` is not set, recommended otherwise.
+
+**Note:**
 
 > [!WARNING]
 >
 > This attribute may contain sensitive information.
 
-**[3] `exception.type`:** Required if `exception.message` is not set, recommended otherwise.
+<a id="event.gen_ai.client.operation.exception-note-2"></a>**[2] `exception.type`:**
 
-**[4] `exception.type`:** If the recorded exception type is a wrapper that is not meaningful for
+**Requirement level:** Required if `exception.message` is not set, recommended otherwise.
+
+**Note:** If the recorded exception type is a wrapper that is not meaningful for
 failure classification, instrumentation MAY use the type of the inner
 exception instead. For example, in Go, errors created with `fmt.Errorf`
 using `%w` MAY be unwrapped when the wrapper type does not help

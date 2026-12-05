@@ -11,11 +11,10 @@ Attributes defined in the `openai` namespace. Application developers are encoura
 
 | Key | Stability | Value Type | Description | Example Values |
 | --- | --- | --- | --- | --- |
-| <a id="openai-api-type" href="#openai-api-type">`openai.api.type`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | The type of OpenAI API being used. | `chat_completions`; `responses` |
-| <a id="openai-response-system-fingerprint" href="#openai-response-system-fingerprint">`openai.response.system_fingerprint`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | A fingerprint to track any eventual change in the Generative AI environment. | `fp_44709d6fcb` |
+| <a id="openai-api-type">`openai.api.type`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | The type of OpenAI API being used. | `chat_completions`; `responses` [(see more)](#openai-api-type-values) |
+| <a id="openai-response-system-fingerprint">`openai.response.system_fingerprint`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | A fingerprint to track any eventual change in the Generative AI environment. | `fp_44709d6fcb` |
 
-
----
+<a id="openai-api-type-values"></a>
 
 `openai.api.type` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
 

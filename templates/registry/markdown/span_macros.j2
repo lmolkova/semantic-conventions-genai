@@ -1,14 +1,22 @@
+{#- Copied from opentelemetry-weaver-packages templates/docs/markdown/span_macros.j2 (see weaver.yaml for the commit). Local change: renders `name.templates`, and skips the span kind line when the note already states it. -#}
+{# v2 span objects expose: type (semantic id like gen_ai.inference.client),
+   kind (client/server/internal), brief, note, stability, attributes,
+   and `name.note` -- a markdown blob describing the span name template
+   (e.g. "**Span name** SHOULD be `{gen_ai.operation.name} {gen_ai.request.model}`."). #}
 {% import 'stability.j2' as stability %}
+{% import 'links.j2' as links %}
 {% import 'entity_macros.j2' as entities %}
-{% import 'signal_requirement_level.j2' as sr %}
+{% import 'requirement.j2' as requirement %}
 
-{#- Matches opentelemetry-weaver-packages span_macros.j2 (PR 97) so docs don't change
-   when switching to it. `name.templates` items are a pattern string or `{pattern, ...}`;
-   `name.note` continues the paragraph, or follows the template list after a blank line.
-   Refinements and imported spans inherit the base span's `name`. -#}
+{# `span.name.note` is a full markdown blob authored in the model (e.g.
+   "**Span name** SHOULD be `{gen_ai.operation.name} {gen_ai.request.model}`.")
+   and is rendered verbatim. The span-name/kind/status lines come from structured
+   fields and are always emitted -- the general `note` must not restate them. #}
+{#- `name.templates` items are a pattern string or `{pattern, ...}`; `name.note`
+   continues the paragraph, or follows the template list after a blank line. -#}
 {% macro span_name(name) -%}
 {%- set templates = (name.templates if name else none) or [] -%}
-**Span name:** MUST follow the overall [guidelines for span names](https://opentelemetry.io/docs/specs/otel/trace/api/#span).
+**Span name:** MUST follow the overall [guidelines for span names]({{ links.span_guidelines_url() }}).
 {%- if templates | length == 1 %} It SHOULD be `{{ templates[0].pattern if templates[0] is mapping else templates[0] }}`.
 {%- elif templates %} It SHOULD be the first of the following for which all attributes are available:
 {% for t in templates %}
@@ -21,8 +29,8 @@
 {{ name.note | trim }}{% endif %}
 {%- endmacro %}
 
-{% macro header(span, entity_registry=none) -%}
-**Status:** {{ stability.badge(span.stability, span.deprecated) }}
+{% macro header(span) -%}
+**Status:** {{ stability.badge(span) }}
 
 {{ span.brief | trim }}
 {%- if span.note %}
@@ -30,25 +38,12 @@
 {{ span.note | trim }}{% endif %}
 
 {{ span_name(span.name) }}
-{%- if "**Span kind" not in (span.note or "") %}
 
-**Span kind** SHOULD be `{{ span.kind | upper }}`.{% endif %}
-{%- if "**Span status" not in (span.note or "") %}
+**Requirement Level:** {{ requirement.signal_level(span.requirement_level) }}
 
-**Span status** SHOULD follow the [Recording Errors]({{ params.upstream_docs_base }}/docs/general/recording-errors.md) document.{% endif %}
-{%- if span.entity_associations is sequence %}
+{% if "**Span kind" not in (span.note or "") %}**Span kind:** SHOULD be `{{ span.kind | upper }}`.
 
-**Entity Associations** The span SHOULD be associated with one of the following entities:
-{% for e in span.entity_associations %}
-{%- set entity_type = e.type if e is mapping else e %}
-{%- if entity_registry %}
-- [`{{ entity_type }}`]({{ entities.registry_url(entity_type, entity_registry) }})
-{%- else %}
-- `{{ entity_type }}`
-{%- endif %}
-{%- endfor %}
-{%- endif %}
-
-{{ sr.render(span.requirement_level) }}
+{% endif %}**Span status:** SHOULD follow the [Recording Errors]({{ links.recording_errors_url() }}) document.
+{{- entities.associations(span.entity_associations) }}
 
 {% endmacro %}
