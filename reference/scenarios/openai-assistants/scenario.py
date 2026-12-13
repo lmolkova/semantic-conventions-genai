@@ -9,6 +9,7 @@ import os
 import time
 from urllib.parse import urlparse
 
+import httpx2
 from openai import OpenAI
 from opentelemetry._logs import SeverityNumber
 from opentelemetry.trace import SpanKind, StatusCode
@@ -401,6 +402,85 @@ def run_invoke_agent_streaming(client):
     client.beta.assistants.delete(assistant.id)
 
 
+def run_invoke_agent_outcomes():
+    """Exercise non-completed Assistants run outcomes returned through the SDK's HTTP transport."""
+    print("  [invoke_agent_outcomes] OpenAI Assistants: requires_action, in_progress, cancelled, failed")
+    request_model = "gpt-4o-mini"
+    assistant_name = "refimpl-test-assistant"
+    base_run = {
+        "id": "run_outcome_1",
+        "object": "thread.run",
+        "created_at": 1700000000,
+        "assistant_id": "asst_outcome_1",
+        "thread_id": "thread_outcome_1",
+        "model": request_model,
+        "instructions": "You are a helpful assistant.",
+        "tools": [],
+        "metadata": {},
+        "parallel_tool_calls": True,
+    }
+    cases = [
+        {
+            **base_run,
+            "id": "run_requires_action",
+            "status": "requires_action",
+            "required_action": {
+                "type": "submit_tool_outputs",
+                "submit_tool_outputs": {
+                    "tool_calls": [
+                        {
+                            "id": "call_1",
+                            "type": "function",
+                            "function": {"name": "get_weather", "arguments": '{"location":"Seattle"}'},
+                        }
+                    ]
+                },
+            },
+        },
+        {**base_run, "id": "run_in_progress", "status": "in_progress"},
+        {**base_run, "id": "run_cancelled", "status": "cancelled"},
+        {
+            **base_run,
+            "id": "run_failed",
+            "status": "failed",
+            "last_error": {"code": "server_error", "message": "Internal server error"},
+        },
+    ]
+
+    for payload in cases:
+        transport = httpx2.MockTransport(lambda _request, p=payload: httpx2.Response(200, json=p))
+        with httpx2.Client(transport=transport) as http_client:
+            mock_client = OpenAI(api_key="mock-key", base_url=f"{MOCK_BASE_URL}/v1", http_client=http_client)
+            span_attributes = {
+                "gen_ai.operation.name": "invoke_agent",
+                "gen_ai.provider.name": "openai",
+                "gen_ai.request.model": request_model,
+                "gen_ai.agent.name": assistant_name,
+                "server.address": _SERVER_ADDRESS,
+                "server.port": _SERVER_PORT,
+            }
+            metric_attributes = dict(span_attributes)
+            start_time = time.perf_counter()
+            with tracer.start_as_current_span(
+                f"invoke_agent {assistant_name}",
+                kind=SpanKind.CLIENT,
+                attributes=span_attributes,
+                record_exception=False,
+            ) as span:
+                span.set_attribute("gen_ai.agent.id", payload["assistant_id"])
+                span.set_attribute("gen_ai.conversation.id", payload["thread_id"])
+                try:
+                    run = mock_client.beta.threads.runs.create(
+                        thread_id=payload["thread_id"],
+                        assistant_id=payload["assistant_id"],
+                        model=request_model,
+                    )
+                    _record_run_status(span, metric_attributes, run)
+                    print(f"    -> {run.id}: {run.status}")
+                finally:
+                    _invoke_agent_duration.record(time.perf_counter() - start_time, metric_attributes)
+
+
 if __name__ == "__main__":
     print("=== Manual: OpenAI Assistants Invoke Agent Reference Implementation ===")
     tp, lp, mp = setup_otel()
@@ -412,5 +492,6 @@ if __name__ == "__main__":
 
     run_invoke_agent(client)
     run_invoke_agent_streaming(client)
+    run_invoke_agent_outcomes()
 
     flush_and_shutdown(tp, lp, mp)

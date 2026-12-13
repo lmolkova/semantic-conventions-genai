@@ -20,6 +20,7 @@
       "process.exit.code"
     ],
     "gen_ai.invoke_agent.internal": [
+      "error.type",
       "gen_ai.agent.description",
       "gen_ai.agent.invocation.root",
       "gen_ai.agent.name",
@@ -42,7 +43,13 @@
       "gen_ai.usage.output_tokens"
     ]
   },
-  "events": {},
+  "events": {
+    "gen_ai.invoke_agent.exception": [
+      "exception.message",
+      "exception.stacktrace",
+      "exception.type"
+    ]
+  },
   "metrics": {
     "gen_ai.execute_tool.duration": [
       "error.type",
@@ -51,6 +58,7 @@
       "gen_ai.tool.type"
     ],
     "gen_ai.invoke_agent.duration": [
+      "error.type",
       "gen_ai.agent.invocation.root",
       "gen_ai.agent.name",
       "gen_ai.operation.name",

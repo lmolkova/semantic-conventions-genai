@@ -105,7 +105,7 @@ def _runner_span():
     start = time.perf_counter_ns()
     span = _reference_tracer.start_span("invoke_runner", attributes=attributes, start_time=start_time)
     try:
-        with _trace.use_span(span), invocation_scope():
+        with _trace.use_span(span, record_exception=False), invocation_scope():
             yield span
         attributes["gen_ai.response.status_code"] = "completed"
         span.set_attribute("gen_ai.response.status_code", "completed")
@@ -252,6 +252,10 @@ def _instrument_agent_invocations():
                     yield event
                 if status_code is None:
                     status_code = "completed"
+            except GeneratorExit:
+                if status_code is None:
+                    status_code = "cancelled"
+                raise
             finally:
                 with agent_step():
                     await events.aclose()
@@ -839,6 +843,91 @@ def run_skills_reference():
         shutil.rmtree(working_dir, ignore_errors=True)
 
 
+def run_agent_limit_reached_reference():
+    """Scenario: ADK agent hits RunConfig(max_llm_calls=1) and raises LlmCallsLimitExceededError."""
+    from google.adk.agents import Agent
+    from google.adk.agents.invocation_context import LlmCallsLimitExceededError
+    from google.adk.agents.run_config import RunConfig
+    from google.adk.models.google_llm import Gemini
+    from google.adk.runners import Runner
+    from google.adk.sessions import InMemorySessionService
+    from google.genai import types
+
+    print("  [limit_reached] ADK agent max_llm_calls limit (reference implementation)")
+    os.environ.setdefault("GOOGLE_API_KEY", "mock-key")
+
+    def get_weather(location: str) -> str:
+        """Get the current weather."""
+        return f"Sunny in {location}"
+
+    agent = Agent(
+        name="limited_agent",
+        model=Gemini(model="gemini-2.0-flash", base_url=MOCK_BASE_URL),
+        instruction="You are a helpful assistant.",
+        tools=[get_weather],
+    )
+    session_service = InMemorySessionService()
+    runner = Runner(agent=agent, app_name="limit_app", session_service=session_service)
+
+    async def _run():
+        session = await session_service.create_session(app_name="limit_app", user_id="test_user")
+        try:
+            with _runner_span() as runner_span:
+                runner_span.set_attribute("gen_ai.conversation.id", session.id)
+                async for _ in runner.run_async(
+                    user_id=session.user_id,
+                    session_id=session.id,
+                    new_message=types.Content(role="user", parts=[types.Part(text="What's the weather in Seattle?")]),
+                    run_config=RunConfig(max_llm_calls=1),
+                ):
+                    pass
+        except LlmCallsLimitExceededError:
+            pass
+        else:
+            raise AssertionError("Expected ADK to raise LlmCallsLimitExceededError")
+
+    asyncio.run(_run())
+
+
+def run_agent_cancelled_reference():
+    """Scenario: caller closes ADK runner.run_async() stream early without error."""
+    from google.adk.agents import Agent
+    from google.adk.models.google_llm import Gemini
+    from google.adk.runners import Runner
+    from google.adk.sessions import InMemorySessionService
+    from google.genai import types
+
+    print("  [cancelled] ADK agent early-closed event stream (reference implementation)")
+    os.environ.setdefault("GOOGLE_API_KEY", "mock-key")
+
+    def get_weather(location: str) -> str:
+        """Get the current weather."""
+        return f"Sunny in {location}"
+
+    agent = Agent(
+        name="cancelled_agent",
+        model=Gemini(model="gemini-2.0-flash", base_url=MOCK_BASE_URL),
+        instruction="You are a helpful assistant.",
+        tools=[get_weather],
+    )
+    session_service = InMemorySessionService()
+    runner = Runner(agent=agent, app_name="cancel_app", session_service=session_service)
+
+    async def _run():
+        session = await session_service.create_session(app_name="cancel_app", user_id="test_user")
+        async with contextlib.aclosing(
+            runner.run_async(
+                user_id=session.user_id,
+                session_id=session.id,
+                new_message=types.Content(role="user", parts=[types.Part(text="What's the weather in Seattle?")]),
+            )
+        ) as events:
+            async for _ in events:
+                break
+
+    asyncio.run(_run())
+
+
 def _run_and_check_delegation(span_exporter):
     first_span = len(span_exporter.get_finished_spans())
     with (
@@ -888,6 +977,8 @@ def main():
             1, {"gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "root_agent"}
         )
         run_skills_reference()
+        run_agent_limit_reached_reference()
+        run_agent_cancelled_reference()
 
     spans = span_exporter.get_finished_spans()
     assert sorted(

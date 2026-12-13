@@ -11,6 +11,17 @@ env:
 scenarios:
   reference:
     run: uv run --frozen --python 3.12 --project . python scenario.py
+    expected_violations:
+      - id: genai_expected_attribute_missing
+        context:
+          missing_attribute: gen_ai.usage.input_tokens
+          operation: invoke_agent
+        reason: Assistants runs that are still in_progress or stopped at requires_action do not report token usage yet.
+      - id: genai_expected_attribute_missing
+        context:
+          missing_attribute: gen_ai.usage.output_tokens
+          operation: invoke_agent
+        reason: Assistants runs that are still in_progress or stopped at requires_action do not report token usage yet.
     spans:
       - match:
           attributes:
