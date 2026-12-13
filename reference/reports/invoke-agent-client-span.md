@@ -23,6 +23,7 @@
 | gen_ai.request.choice.count | (none) |
 | gen_ai.request.seed | (none) |
 | gen_ai.request.stream | [google-genai], [openai-assistants] |
+| gen_ai.response.status_code | [aws-bedrock-agent], [azure-ai-foundry], [google-genai], [openai-assistants] |
 | server.port | [aws-bedrock-agent], [azure-ai-foundry], [google-genai], [openai-assistants] |
 
 ## Recommended
@@ -37,7 +38,7 @@
 | gen_ai.request.stop_sequences | (none) |
 | gen_ai.request.temperature | [azure-ai-foundry], [openai-assistants] |
 | gen_ai.request.top_p | [azure-ai-foundry], [openai-assistants] |
-| gen_ai.response.finish_reasons | [azure-ai-foundry] |
+| gen_ai.response.status_reason | [azure-ai-foundry], [google-genai], [openai-assistants] |
 | gen_ai.usage.audio.cache_read.input_tokens | (none) |
 | gen_ai.usage.audio.input_tokens | (none) |
 | gen_ai.usage.audio.output_tokens | (none) |

@@ -104,9 +104,7 @@ async def agent_node(state: GraphState) -> GraphState:
             result = await agent.ainvoke({"messages": [{"role": "user", "content": input_text}]})
 
             final_message = result["messages"][-1]
-            finish_reason = final_message.response_metadata.get("finish_reason")
-            if finish_reason is not None:
-                agent_span.set_attribute("gen_ai.response.finish_reasons", [finish_reason])
+            agent_span.set_attribute("gen_ai.response.status_code", "completed")
             usage = getattr(final_message, "usage_metadata", None) or {}
             if usage.get("input_tokens"):
                 agent_span.set_attribute("gen_ai.usage.input_tokens", usage["input_tokens"])
@@ -390,6 +388,7 @@ async def run_workflow_reference():
         # Customize run name as documented in LangChain:
         # https://docs.langchain.com/langsmith/trace-with-langchain#customize-run-name
         state = await graph.ainvoke({"messages": [input_text]}, config={"run_name": workflow_name})
+        workflow_span.set_attribute("gen_ai.response.status_code", "completed")
 
         final_output = state["messages"][-1]
         output_messages = [

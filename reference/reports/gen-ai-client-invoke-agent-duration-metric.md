@@ -14,6 +14,7 @@
 | --- | --- |
 | gen_ai.agent.name | [azure-ai-foundry], [google-genai], [openai-assistants] |
 | gen_ai.provider.name | [aws-bedrock-agent], [azure-ai-foundry], [google-genai], [openai-assistants] |
+| gen_ai.response.status_code | [aws-bedrock-agent], [azure-ai-foundry], [google-genai], [openai-assistants] |
 | server.port | [aws-bedrock-agent], [azure-ai-foundry], [google-genai], [openai-assistants] |
 
 ## Recommended
@@ -21,6 +22,7 @@
 | Attribute | Supporting Libraries |
 | --- | --- |
 | gen_ai.request.model | [azure-ai-foundry], [openai-assistants] |
+| gen_ai.response.status_reason | [azure-ai-foundry], [google-genai], [openai-assistants] |
 | server.address | [aws-bedrock-agent], [azure-ai-foundry], [google-genai], [openai-assistants] |
 
 [aws-bedrock-agent]: ../scenarios/aws-bedrock-agent/scenario.py

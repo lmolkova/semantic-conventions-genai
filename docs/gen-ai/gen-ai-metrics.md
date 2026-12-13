@@ -574,12 +574,41 @@ This metric SHOULD be specified with [ExplicitBucketBoundaries](https://github.c
 | [`error.type`](https://github.com/open-telemetry/semantic-conventions/blob/v1.45.0/docs/registry/attributes/error.md) | ![Stable](https://img.shields.io/badge/-stable-lightgreen) | `Conditionally Required` If the operation ended in an error. | string | Describes a class of error the operation ended with. [2] | `timeout`; `java.net.UnknownHostException`; `server_certificate_invalid`; `500` |
 | [`gen_ai.agent.invocation.root`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If and only if the invocation is not nested. | boolean | Whether this is the outermost agent invocation. [3] | `true` |
 | [`gen_ai.agent.name`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` When available. | string | Human-readable name of the GenAI agent or workflow provided by the application. [4] | `Math Tutor`; `Fiction Writer` |
-| [`gen_ai.request.model`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` [5] | string | The name of the GenAI model configured for the agent. [6] | `gpt-4` |
+| [`gen_ai.response.status_code`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Conditionally Required` If available from the agent service or framework. | string | The normalized status code of the GenAI response or agent invocation. [5] | `completed`; `tool_call`; `limit_reached`; `refusal` |
+| [`gen_ai.request.model`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` [6] | string | The name of the GenAI model configured for the agent. [7] | `gpt-4` |
+| [`gen_ai.response.status_reason`](/docs/registry/attributes/gen-ai.md) | ![Development](https://img.shields.io/badge/-development-blue) | `Recommended` When returned by the agent service or framework. | string | The raw finish reason or status returned by the GenAI provider or agent framework. [8] | `stop`; `end_turn`; `max_tokens`; `tool_calls`; `stop,length` |
 
 **[1] `gen_ai.operation.name`:** If one of the predefined values applies, but specific system uses a different name it's RECOMMENDED to document it in the semantic conventions for specific GenAI system and use system-specific name in the instrumentation. If a different name is not documented, instrumentation libraries SHOULD use applicable predefined value.
 
-**[2] `error.type`:** The `error.type` SHOULD match the error code returned by the Generative AI provider or the client library,
-the canonical name of exception that occurred, or another low-cardinality error identifier.
+**[2] `error.type`:** For agent, workflow, and framework entrypoint invocations, the following
+`gen_ai.response.status_code` values SHOULD be treated as errors:
+
+- `failed` and `refusal`.
+- `cancelled` when reported by the provider or framework, or caused by an
+  exception (not when a streaming response is not read to the end by the
+  caller without an error).
+
+If a framework signals a limit (`limit_reached`) as an error (for example,
+by raising an exception such as OpenAI Agents SDK `MaxTurnsExceeded`, Google
+ADK `LlmCallsLimitExceededError`, or LangGraph `GraphRecursionError`, or by
+returning an explicit error flag such as Claude Agent SDK `is_error=true`
+with `subtype=error_max_turns`), instrumentations SHOULD record it as an
+error while setting `gen_ai.response.status_code` to `limit_reached`. If a
+limit is returned without an error signal, it SHOULD NOT be treated as an
+error.
+
+Framework control-flow exceptions used to signal `input_required` or
+`handoff` (for example, LangGraph `GraphInterrupt`) SHOULD NOT be treated
+as errors.
+
+`error.type` SHOULD be set to the first applicable value from the following list:
+
+- The error code returned by the GenAI provider, agent service, or framework
+  (including `gen_ai.response.status_reason` when the status indicates an error).
+- The canonical name of the exception that occurred.
+- `gen_ai.response.status_code` when the status indicates an error.
+- Another low-cardinality error identifier.
+
 Instrumentations SHOULD document the list of errors they report.
 
 **[3] `gen_ai.agent.invocation.root`:** `true` when the invocation does not run within another invocation in the same
@@ -606,9 +635,36 @@ low-cardinality name is available, this attribute MUST NOT be captured by defaul
 Semantic conventions for individual Generative AI frameworks SHOULD document
 how `gen_ai.agent.name` is recorded in the context of that framework.
 
-**[5] `gen_ai.request.model`:** When `gen_ai.operation.name` is `invoke_agent`, if applicable.
+**[5] `gen_ai.response.status_code`:** Instrumentations SHOULD map the provider's or framework's finish reason or
+status onto the closest member of this enum, or `_OTHER` if none apply. Semantic
+conventions for individual GenAI providers and frameworks SHOULD document how
+their values map to this attribute.
 
-**[6] `gen_ai.request.model`:** This attribute SHOULD be populated if and only if the instrumented library allows to set only a single model per agent. It SHOULD NOT be populated for agents that support multiple models or dynamic selection.
+Instrumentations SHOULD leave this attribute unset when no provider response or
+invocation outcome is received, except when a streaming response is not read to
+the end by the caller and no status was already reported by the provider, in
+which case `cancelled` SHOULD be recorded.
+
+If multiple choices are returned with different outcomes, instrumentations SHOULD
+record the first applicable status in this order: `failed`, `cancelled`, `refusal`,
+`limit_reached`, `in_progress`, `input_required`, `handoff`, `tool_call`,
+`_OTHER`, `completed`.
+
+**[6] `gen_ai.request.model`:** When `gen_ai.operation.name` is `invoke_agent`, if applicable.
+
+**[7] `gen_ai.request.model`:** This attribute SHOULD be populated if and only if the instrumented library allows to set only a single model per agent. It SHOULD NOT be populated for agents that support multiple models or dynamic selection.
+
+**[8] `gen_ai.response.status_reason`:** Instrumentations SHOULD set this attribute to the low-cardinality finish reason
+or lifecycle status exactly as returned by the provider, without normalization.
+Instrumentations MUST NOT populate this attribute with free-form error messages
+or unbounded text.
+
+If multiple choices are returned and all have the same finish reason,
+instrumentations SHOULD record that single value. If the finish reasons differ,
+instrumentations SHOULD record them as a comma-separated list in choice order.
+
+Instrumentations SHOULD NOT set this attribute when no response is received or
+when the provider does not return a finish reason or status.
 
 ---
 
@@ -639,17 +695,34 @@ how `gen_ai.agent.name` is recorded in the context of that framework.
 | `invoke_workflow` | Invoke GenAI workflow | ![Development](https://img.shields.io/badge/-development-blue) |
 | `plan` | Agent planning or task decomposition phase | ![Development](https://img.shields.io/badge/-development-blue) |
 | `realtime_inference` | Server-side model generation within a realtime, bidirectional streaming session such as [OpenAI Realtime](https://platform.openai.com/docs/guides/realtime) or [Gemini Live](https://ai.google.dev/gemini-api/docs/live). | ![Development](https://img.shields.io/badge/-development-blue) |
-| `retrieval` | Execution of a retrieval pipeline that returns documents relevant to a query [7] | ![Development](https://img.shields.io/badge/-development-blue) |
+| `retrieval` | Execution of a retrieval pipeline that returns documents relevant to a query [9] | ![Development](https://img.shields.io/badge/-development-blue) |
 | `search_memory` | Search/query memories from a memory store | ![Development](https://img.shields.io/badge/-development-blue) |
 | `text_completion` | Text completions operation such as [OpenAI Completions API (Legacy)](https://platform.openai.com/docs/api-reference/completions) | ![Development](https://img.shields.io/badge/-development-blue) |
 | `update_memory` | Update existing memory records | ![Development](https://img.shields.io/badge/-development-blue) |
 | `upsert_memory` | Create or update memory records without the caller choosing which | ![Development](https://img.shields.io/badge/-development-blue) |
 | `user_speech` | Describes the process of recording user speech input. | ![Development](https://img.shields.io/badge/-development-blue) |
 
-**[7]:** Examples include LangChain, LlamaIndex, and Haystack retrievers.
+**[9]:** Examples include LangChain, LlamaIndex, and Haystack retrievers.
 A retrieval pipeline usually combines other operations such as embeddings,
 database queries, web search, or reranking. These operations SHOULD be
 reported following their own conventions.
+
+---
+
+`gen_ai.response.status_code` has the following list of well-known values. If one of them applies, then the respective value MUST be used; otherwise, a custom value MAY be used.
+
+| Value | Description | Stability |
+| --- | --- | --- |
+| `_OTHER` | A response status not covered by the other well-known values. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `cancelled` | The response generation was cancelled before it completed. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `completed` | The response finished generating normally. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `failed` | The response generation failed with an error. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `handoff` | Control was transferred to another agent. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `in_progress` | The response or invocation is queued or still running, for example an asynchronous or background operation. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `input_required` | The operation paused and requires external input, human-in-the-loop approval, or authentication before continuing. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `limit_reached` | The response or invocation stopped before completing due to a limit, such as maximum output tokens, context window, turns, steps, or budget. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `refusal` | The response was refused or filtered, for example due to a safety or content filter. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `tool_call` | The model stopped to request one or more tool calls. | ![Development](https://img.shields.io/badge/-development-blue) |
 
 <!-- prettier-ignore-end -->
 <!-- END AUTOGENERATED TEXT -->

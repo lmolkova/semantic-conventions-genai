@@ -120,11 +120,7 @@ def run_tool_call():
                 ],
             )
             result = agent.run_sync(prompt_text, model_settings=model_settings)
-            if result.response.finish_reason is not None:
-                agent_span.set_attribute(
-                    "gen_ai.response.finish_reasons",
-                    [result.response.finish_reason],
-                )
+            agent_span.set_attribute("gen_ai.response.status_code", "completed")
             output_parts = [
                 {"type": "text", "content": part.content}
                 for part in result.response.parts

@@ -140,11 +140,19 @@ def run_invoke_agent(client, agent_id):
             text = ""
             input_tokens = []
             output_tokens = []
+            status_code = None
+            status_reason = None
             for event in response["completion"]:
                 if "chunk" in event:
                     text += event["chunk"].get("bytes", b"").decode("utf-8")
+                elif "returnControl" in event:
+                    status_code = "tool_call"
+                    status_reason = "returnControl"
                 elif "trace" in event:
                     trace = event["trace"].get("trace", {})
+                    if trace.get("guardrailTrace", {}).get("action") == "INTERVENED":
+                        status_code = "refusal"
+                        status_reason = "guardrail_intervened"
                     for trace_type in ("preProcessingTrace", "orchestrationTrace", "postProcessingTrace"):
                         model_output = trace.get(trace_type, {}).get("modelInvocationOutput", {})
                         usage = model_output.get("metadata", {}).get("usage", {})
@@ -155,6 +163,18 @@ def run_invoke_agent(client, agent_id):
                     agent_version = event["trace"].get("agentVersion")
                     if agent_version:
                         span.set_attribute("gen_ai.agent.version", agent_version)
+            if status_code is None:
+                status_code = "completed"
+            span.set_attribute("gen_ai.response.status_code", status_code)
+            metric_attributes["gen_ai.response.status_code"] = status_code
+            if status_reason is not None:
+                span.set_attribute("gen_ai.response.status_reason", status_reason)
+                metric_attributes["gen_ai.response.status_reason"] = status_reason
+            if status_code == "refusal":
+                error_type = status_reason or status_code
+                span.set_attribute("error.type", error_type)
+                metric_attributes["error.type"] = error_type
+                span.set_status(StatusCode.ERROR)
             if input_tokens:
                 span.set_attribute("gen_ai.usage.input_tokens", sum(input_tokens))
             if output_tokens:

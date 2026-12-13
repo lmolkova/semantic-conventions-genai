@@ -107,10 +107,16 @@ def _runner_span():
     try:
         with _trace.use_span(span), invocation_scope():
             yield span
+        attributes["gen_ai.response.status_code"] = "completed"
+        span.set_attribute("gen_ai.response.status_code", "completed")
     except Exception as error:
+        if type(error).__name__ == "LlmCallsLimitExceededError":
+            attributes["gen_ai.response.status_code"] = "limit_reached"
+            span.set_attribute("gen_ai.response.status_code", "limit_reached")
         error_type = f"{type(error).__module__}.{type(error).__qualname__}"
         attributes["error.type"] = error_type
         span.set_attribute("error.type", error_type)
+        span.set_status(StatusCode.ERROR, str(error))
         raise
     finally:
         _record_span_duration(span, start_time, start, _invoke_duration, attributes)
@@ -207,6 +213,7 @@ def _instrument_agent_invocations():
         )
         input_tokens = None
         output_tokens = None
+        status_code = None
         events = original_agent_run(agent, parent_context)
 
         @contextlib.contextmanager
@@ -233,8 +240,8 @@ def _instrument_agent_invocations():
                                 input_tokens = (input_tokens or 0) + usage.prompt_token_count
                             if usage.candidates_token_count is not None:
                                 output_tokens = (output_tokens or 0) + usage.candidates_token_count
-                        if event.finish_reason is not None:
-                            span.set_attribute("gen_ai.response.finish_reasons", [event.finish_reason.value.lower()])
+                        if event.actions and event.actions.transfer_to_agent:
+                            status_code = "handoff"
                         if event.content and event.content.parts:
                             text = "".join(part.text for part in event.content.parts if part.text)
                             if text:
@@ -243,10 +250,14 @@ def _instrument_agent_invocations():
                                     message["finish_reason"] = event.finish_reason.value.lower()
                                 span.set_attribute("gen_ai.output.messages", [message])
                     yield event
+                if status_code is None:
+                    status_code = "completed"
             finally:
                 with agent_step():
                     await events.aclose()
         except Exception as error:
+            if type(error).__name__ == "LlmCallsLimitExceededError":
+                status_code = "limit_reached"
             error_type = f"{type(error).__module__}.{type(error).__qualname__}"
             duration_attributes["error.type"] = error_type
             span.set_attribute("error.type", error_type)
@@ -259,6 +270,9 @@ def _instrument_agent_invocations():
                 )
             raise
         finally:
+            if status_code is not None:
+                span.set_attribute("gen_ai.response.status_code", status_code)
+                duration_attributes["gen_ai.response.status_code"] = status_code
             if input_tokens is not None:
                 span.set_attribute("gen_ai.usage.input_tokens", input_tokens)
             if output_tokens is not None:

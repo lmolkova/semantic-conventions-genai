@@ -60,8 +60,8 @@
 | <a id="gen-ai-response-model" href="#gen-ai-response-model">`gen_ai.response.model`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | The name of the model that generated the response. | `gpt-4-0613` |
 | <a id="gen-ai-response-service-tier" href="#gen-ai-response-service-tier">`gen_ai.response.service_tier`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | The service tier that processed the inference operation. [32] | `default`; `priority`; `ON_DEMAND` |
 | <a id="gen-ai-response-status" href="#gen-ai-response-status">`gen_ai.response.status`</a> | ![Deprecated](https://img.shields.io/badge/-deprecated-red)<br>Use `gen_ai.response.status_code` for the normalized response outcome and `gen_ai.response.status_reason` for the raw provider status or finish reason. | string | The lifecycle status of a generated response, as reported by the provider when the response is fetched or polled. [33] | `completed`; `in_progress` |
-| <a id="gen-ai-response-status-code" href="#gen-ai-response-status-code">`gen_ai.response.status_code`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | The normalized status code of the GenAI response. [34] | `completed`; `tool_call`; `limit_reached`; `refusal` |
-| <a id="gen-ai-response-status-reason" href="#gen-ai-response-status-reason">`gen_ai.response.status_reason`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | The raw finish reason or status returned by the GenAI provider. [35] | `stop`; `end_turn`; `max_tokens`; `tool_calls`; `stop,length` |
+| <a id="gen-ai-response-status-code" href="#gen-ai-response-status-code">`gen_ai.response.status_code`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | The normalized status code of the GenAI response or agent invocation. [34] | `completed`; `tool_call`; `limit_reached`; `refusal` |
+| <a id="gen-ai-response-status-reason" href="#gen-ai-response-status-reason">`gen_ai.response.status_reason`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | The raw finish reason or status returned by the GenAI provider or agent framework. [35] | `stop`; `end_turn`; `max_tokens`; `tool_calls`; `stop,length` |
 | <a id="gen-ai-response-time-to-first-chunk" href="#gen-ai-response-time-to-first-chunk">`gen_ai.response.time_to_first_chunk`</a> | ![Development](https://img.shields.io/badge/-development-blue) | double | Time from the start of a logical inference operation to the first chunk in its streaming response, in seconds. [36] | `0.5`; `1.2` |
 | <a id="gen-ai-retrieval-documents" href="#gen-ai-retrieval-documents">`gen_ai.retrieval.documents`</a> | ![Development](https://img.shields.io/badge/-development-blue) | any | The documents retrieved. [37] | [<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"id": "doc_123",<br>&nbsp;&nbsp;&nbsp;&nbsp;"score": 0.95<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"id": "doc_456",<br>&nbsp;&nbsp;&nbsp;&nbsp;"score": 0.87<br>&nbsp;&nbsp;},<br>&nbsp;&nbsp;{<br>&nbsp;&nbsp;&nbsp;&nbsp;"id": "doc_789",<br>&nbsp;&nbsp;&nbsp;&nbsp;"score": 0.82<br>&nbsp;&nbsp;}<br>] |
 | <a id="gen-ai-retrieval-query-text" href="#gen-ai-retrieval-query-text">`gen_ai.retrieval.query.text`</a> | ![Development](https://img.shields.io/badge/-development-blue) | string | The query text used for retrieval. [38] | `What is the capital of France?`; `weather in Paris` |
@@ -354,19 +354,20 @@ or [`usageMetadata.trafficType`](https://docs.cloud.google.com/gemini-enterprise
 **[33] `gen_ai.response.status`:** This attribute captures the lifecycle state of a (possibly background or long-running) generation, such as whether it is queued, still running, or has reached a terminal state. It is distinct from `gen_ai.response.finish_reasons`, which describes why the model stopped once it began producing output.
 The value SHOULD be the provider's response status mapped onto the closest member of this enum or a provider-specific value when none of these apply. Semantic conventions for individual GenAI providers SHOULD document how their status values map to this attribute.
 
-**[34] `gen_ai.response.status_code`:** Instrumentations SHOULD map the provider's finish reason or response status onto
-the closest member of this enum, or `_OTHER` if none apply. Semantic conventions
-for individual GenAI providers SHOULD document how their values map to this
-attribute.
+**[34] `gen_ai.response.status_code`:** Instrumentations SHOULD map the provider's or framework's finish reason or
+status onto the closest member of this enum, or `_OTHER` if none apply. Semantic
+conventions for individual GenAI providers and frameworks SHOULD document how
+their values map to this attribute.
 
-Instrumentations SHOULD leave this attribute unset when no provider response is
-received, except when a streaming response is not read to the end by the caller
-and no status was already reported by the provider, in which case `cancelled`
-SHOULD be recorded.
+Instrumentations SHOULD leave this attribute unset when no provider response or
+invocation outcome is received, except when a streaming response is not read to
+the end by the caller and no status was already reported by the provider, in
+which case `cancelled` SHOULD be recorded.
 
 If multiple choices are returned with different outcomes, instrumentations SHOULD
 record the first applicable status in this order: `failed`, `cancelled`, `refusal`,
-`limit_reached`, `in_progress`, `tool_call`, `_OTHER`, `completed`.
+`limit_reached`, `in_progress`, `input_required`, `handoff`, `tool_call`,
+`_OTHER`, `completed`.
 
 **[35] `gen_ai.response.status_reason`:** Instrumentations SHOULD set this attribute to the low-cardinality finish reason
 or lifecycle status exactly as returned by the provider, without normalization.
@@ -673,8 +674,10 @@ reported following their own conventions.
 | `cancelled` | The response generation was cancelled before it completed. | ![Development](https://img.shields.io/badge/-development-blue) |
 | `completed` | The response finished generating normally. | ![Development](https://img.shields.io/badge/-development-blue) |
 | `failed` | The response generation failed with an error. | ![Development](https://img.shields.io/badge/-development-blue) |
-| `in_progress` | The response is queued or still being generated, for example an asynchronous or background response. | ![Development](https://img.shields.io/badge/-development-blue) |
-| `limit_reached` | The response stopped before completing due to a limit, such as maximum output tokens or context window. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `handoff` | Control was transferred to another agent. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `in_progress` | The response or invocation is queued or still running, for example an asynchronous or background operation. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `input_required` | The operation paused and requires external input, human-in-the-loop approval, or authentication before continuing. | ![Development](https://img.shields.io/badge/-development-blue) |
+| `limit_reached` | The response or invocation stopped before completing due to a limit, such as maximum output tokens, context window, turns, steps, or budget. | ![Development](https://img.shields.io/badge/-development-blue) |
 | `refusal` | The response was refused or filtered, for example due to a safety or content filter. | ![Development](https://img.shields.io/badge/-development-blue) |
 | `tool_call` | The model stopped to request one or more tool calls. | ![Development](https://img.shields.io/badge/-development-blue) |
 

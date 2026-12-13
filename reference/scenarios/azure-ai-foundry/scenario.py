@@ -192,18 +192,38 @@ def run_invoke_agent(openai_client, agent):
                     ],
                 )
 
-            finish_reason = None
+            status_code = None
+            status_reason = None
             if response.status == "completed":
-                finish_reason = "stop"
+                has_fc = any(getattr(output, "type", None) == "function_call" for output in response.output or [])
+                status_code = "tool_call" if has_fc else "completed"
+                status_reason = "completed"
             elif response.status == "incomplete":
                 reason = response.incomplete_details.reason if response.incomplete_details else None
-                finish_reason = {"max_output_tokens": "length", "content_filter": "content_filter"}.get(
-                    reason, "incomplete"
-                )
+                status_reason = reason or "incomplete"
+                status_code = {"max_output_tokens": "limit_reached", "content_filter": "refusal"}.get(reason, "_OTHER")
             elif response.status in ("failed", "cancelled"):
-                finish_reason = "error"
-            if finish_reason is not None:
-                span.set_attribute("gen_ai.response.finish_reasons", [finish_reason])
+                status_code = response.status
+                status_reason = response.status
+            elif response.status in ("in_progress", "queued"):
+                status_code = "in_progress"
+                status_reason = response.status
+            elif response.status is not None:
+                status_code = "_OTHER"
+                status_reason = str(response.status)
+
+            if status_code is not None:
+                span.set_attribute("gen_ai.response.status_code", status_code)
+                metric_attributes["gen_ai.response.status_code"] = status_code
+            if status_reason is not None:
+                span.set_attribute("gen_ai.response.status_reason", status_reason)
+                metric_attributes["gen_ai.response.status_reason"] = status_reason
+            if status_code in ("failed", "refusal", "cancelled"):
+                error_code = getattr(getattr(response, "error", None), "code", None)
+                error_type = error_code or status_reason or status_code
+                span.set_attribute("error.type", error_type)
+                metric_attributes["error.type"] = error_type
+                span.set_status(StatusCode.ERROR)
 
             if response.usage:
                 span.set_attribute("gen_ai.usage.input_tokens", response.usage.input_tokens)

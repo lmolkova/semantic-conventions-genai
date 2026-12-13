@@ -127,8 +127,7 @@ async def trace_agent_run(context: AgentContext, call_next):
                 "gen_ai.output.messages",
                 [{"role": message.role, "parts": message_parts(message.contents)} for message in result.messages],
             )
-        if result.finish_reason:
-            span.set_attribute("gen_ai.response.finish_reasons", [result.finish_reason])
+        span.set_attribute("gen_ai.response.status_code", "completed")
         usage = result.usage_details or {}
         for key, attribute in (
             ("input_token_count", "gen_ai.usage.input_tokens"),
@@ -330,6 +329,7 @@ async def run_agent_workflow():
         invocation_scope(),
     ):
         result = await workflow.run(prompt)
+        span.set_attribute("gen_ai.response.status_code", "completed")
         outputs = result.get_outputs()
         output_messages = [
             {"role": message.role, "parts": message_parts(message.contents)}

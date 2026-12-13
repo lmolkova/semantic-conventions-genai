@@ -172,8 +172,14 @@ metrics:
         metric_value_type: double
     attributes:
       - ref_group: attributes.gen_ai.address_and_port
-      - ref_group: attributes.gen_ai.error
+      - ref_group: attributes.gen_ai.invoke_agent.error
       - ref_group: attributes.gen_ai.invoked_agent
+      - ref: gen_ai.response.status_code
+        requirement_level:
+          conditionally_required: If available from the agent service or framework.
+      - ref: gen_ai.response.status_reason
+        requirement_level:
+          recommended: When returned by the agent service or framework.
       - ref: gen_ai.provider.name
         requirement_level:
           conditionally_required: If the GenAI provider of the agent service is known to the instrumentation.
@@ -288,13 +294,19 @@ metrics:
     unit: "s"
     stability: development
     attributes:
-      - ref_group: attributes.gen_ai.error
+      - ref_group: attributes.gen_ai.invoke_agent.error
       - ref: gen_ai.operation.name
         requirement_level: required
       - ref: gen_ai.agent.invocation.root
         requirement_level:
           conditionally_required: If and only if the invocation is not nested.
       - ref_group: attributes.gen_ai.invoked_agent
+      - ref: gen_ai.response.status_code
+        requirement_level:
+          conditionally_required: If available from the agent service or framework.
+      - ref: gen_ai.response.status_reason
+        requirement_level:
+          recommended: When returned by the agent service or framework.
       - ref: gen_ai.request.model
         requirement_level:
           recommended: When `gen_ai.operation.name` is `invoke_agent`, if applicable.

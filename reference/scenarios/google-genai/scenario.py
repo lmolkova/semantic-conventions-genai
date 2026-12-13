@@ -677,6 +677,18 @@ def run_agent_interaction(stream=False):
             if interaction is not None:
                 if stream and interaction.id:
                     span.set_attribute("gen_ai.response.id", interaction.id)
+                status_code, status_reason = _interaction_status(interaction)
+                if status_code:
+                    span.set_attribute("gen_ai.response.status_code", status_code)
+                    metric_attributes["gen_ai.response.status_code"] = status_code
+                if status_reason:
+                    span.set_attribute("gen_ai.response.status_reason", status_reason)
+                    metric_attributes["gen_ai.response.status_reason"] = status_reason
+                if status_code in ("failed", "refusal", "cancelled"):
+                    error_type = status_reason or status_code
+                    span.set_attribute("error.type", error_type)
+                    metric_attributes["error.type"] = error_type
+                    span.set_status(StatusCode.ERROR)
                 if interaction.usage:
                     if interaction.usage.total_input_tokens:
                         span.set_attribute("gen_ai.usage.input_tokens", interaction.usage.total_input_tokens)

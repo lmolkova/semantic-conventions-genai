@@ -309,7 +309,7 @@ attributes:
           stability: development
         - id: limit_reached
           value: "limit_reached"
-          brief: The response stopped before completing due to a limit, such as maximum output tokens or context window.
+          brief: The response or invocation stopped before completing due to a limit, such as maximum output tokens, context window, turns, steps, or budget.
           stability: development
         - id: refusal
           value: "refusal"
@@ -317,7 +317,15 @@ attributes:
           stability: development
         - id: in_progress
           value: "in_progress"
-          brief: The response is queued or still being generated, for example an asynchronous or background response.
+          brief: The response or invocation is queued or still running, for example an asynchronous or background operation.
+          stability: development
+        - id: input_required
+          value: "input_required"
+          brief: The operation paused and requires external input, human-in-the-loop approval, or authentication before continuing.
+          stability: development
+        - id: handoff
+          value: "handoff"
+          brief: Control was transferred to another agent.
           stability: development
         - id: cancelled
           value: "cancelled"
@@ -331,26 +339,27 @@ attributes:
           value: "_OTHER"
           brief: A response status not covered by the other well-known values.
           stability: development
-    brief: The normalized status code of the GenAI response.
+    brief: The normalized status code of the GenAI response or agent invocation.
     note: |
-      Instrumentations SHOULD map the provider's finish reason or response status onto
-      the closest member of this enum, or `_OTHER` if none apply. Semantic conventions
-      for individual GenAI providers SHOULD document how their values map to this
-      attribute.
+      Instrumentations SHOULD map the provider's or framework's finish reason or
+      status onto the closest member of this enum, or `_OTHER` if none apply. Semantic
+      conventions for individual GenAI providers and frameworks SHOULD document how
+      their values map to this attribute.
 
-      Instrumentations SHOULD leave this attribute unset when no provider response is
-      received, except when a streaming response is not read to the end by the caller
-      and no status was already reported by the provider, in which case `cancelled`
-      SHOULD be recorded.
+      Instrumentations SHOULD leave this attribute unset when no provider response or
+      invocation outcome is received, except when a streaming response is not read to
+      the end by the caller and no status was already reported by the provider, in
+      which case `cancelled` SHOULD be recorded.
 
       If multiple choices are returned with different outcomes, instrumentations SHOULD
       record the first applicable status in this order: `failed`, `cancelled`, `refusal`,
-      `limit_reached`, `in_progress`, `tool_call`, `_OTHER`, `completed`.
+      `limit_reached`, `in_progress`, `input_required`, `handoff`, `tool_call`,
+      `_OTHER`, `completed`.
     examples: ['completed', 'tool_call', 'limit_reached', 'refusal']
     stability: development
   - key: gen_ai.response.status_reason
     type: string
-    brief: The raw finish reason or status returned by the GenAI provider.
+    brief: The raw finish reason or status returned by the GenAI provider or agent framework.
     note: |
       Instrumentations SHOULD set this attribute to the low-cardinality finish reason
       or lifecycle status exactly as returned by the provider, without normalization.

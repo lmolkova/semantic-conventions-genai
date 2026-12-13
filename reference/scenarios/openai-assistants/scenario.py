@@ -55,6 +55,55 @@ _invoke_agent_duration = _reference_meter.create_histogram(
 )
 
 
+_ASSISTANTS_STATUS_MAP = {
+    "completed": "completed",
+    "failed": "failed",
+    "cancelled": "cancelled",
+    "cancelling": "cancelled",
+    "queued": "in_progress",
+    "in_progress": "in_progress",
+    "expired": "limit_reached",
+}
+
+
+def _run_status(run):
+    """Map an OpenAI Assistants Run to (status_code, status_reason)."""
+    raw_status = getattr(run, "status", None)
+    if not raw_status:
+        return None, None
+    if raw_status == "requires_action":
+        required_action = getattr(run, "required_action", None)
+        if getattr(required_action, "submit_tool_outputs", None) is not None:
+            return "tool_call", raw_status
+        return "_OTHER", raw_status
+    if raw_status == "incomplete":
+        details = getattr(run, "incomplete_details", None)
+        reason = getattr(details, "reason", None)
+        status_reason = reason or "incomplete"
+        if reason in ("max_completion_tokens", "max_prompt_tokens"):
+            return "limit_reached", status_reason
+        if reason == "content_filter":
+            return "refusal", status_reason
+        return "_OTHER", status_reason
+    return _ASSISTANTS_STATUS_MAP.get(raw_status, "_OTHER"), raw_status
+
+
+def _record_run_status(span, metric_attributes, run):
+    status_code, status_reason = _run_status(run)
+    if status_code:
+        span.set_attribute("gen_ai.response.status_code", status_code)
+        metric_attributes["gen_ai.response.status_code"] = status_code
+    if status_reason:
+        span.set_attribute("gen_ai.response.status_reason", status_reason)
+        metric_attributes["gen_ai.response.status_reason"] = status_reason
+    if status_code in ("failed", "refusal", "cancelled"):
+        error_code = getattr(getattr(run, "last_error", None), "code", None)
+        error_type = error_code or status_reason or status_code
+        span.set_attribute("error.type", error_type)
+        metric_attributes["error.type"] = error_type
+        span.set_status(StatusCode.ERROR)
+
+
 def run_invoke_agent(client):
     """Exercise OpenAI Assistants API with manual OTel spans.
 
@@ -226,6 +275,8 @@ def run_invoke_agent(client):
                     run_id=run.id,
                 )
 
+            _record_run_status(span, metric_attributes, run)
+
             if run.usage:
                 span.set_attribute("gen_ai.usage.input_tokens", run.usage.prompt_tokens)
                 span.set_attribute("gen_ai.usage.output_tokens", run.usage.completion_tokens)
@@ -316,15 +367,20 @@ def run_invoke_agent_streaming(client):
                 stream=True,
             )
             output_messages = []
+            last_run = None
             for event in stream:
                 if event.event == "thread.message.completed" and event.data.role == "assistant":
                     parts = [{"type": "text", "content": c.text.value} for c in event.data.content if c.type == "text"]
                     output_messages.append({"role": "assistant", "parts": parts})
-                elif event.event == "thread.run.completed":
-                    span.set_attribute("gen_ai.response.id", event.data.id)
-                    if event.data.usage:
-                        span.set_attribute("gen_ai.usage.input_tokens", event.data.usage.prompt_tokens)
-                        span.set_attribute("gen_ai.usage.output_tokens", event.data.usage.completion_tokens)
+                elif event.event.startswith("thread.run."):
+                    last_run = event.data
+                    if event.event == "thread.run.completed":
+                        span.set_attribute("gen_ai.response.id", event.data.id)
+                        if event.data.usage:
+                            span.set_attribute("gen_ai.usage.input_tokens", event.data.usage.prompt_tokens)
+                            span.set_attribute("gen_ai.usage.output_tokens", event.data.usage.completion_tokens)
+            if last_run is not None:
+                _record_run_status(span, metric_attributes, last_run)
             if output_messages:
                 span.set_attribute("gen_ai.output.messages", output_messages)
             print("    -> streaming run completed")

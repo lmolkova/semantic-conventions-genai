@@ -32,6 +32,44 @@ attribute_groups:
 
           Instrumentations SHOULD document the list of errors they report.
 
+  - id: attributes.gen_ai.invoke_agent.error
+    visibility: internal
+    attributes:
+      - ref: error.type
+        requirement_level:
+          conditionally_required: "If the operation ended in an error."
+        note: |
+          For agent, workflow, and framework entrypoint invocations, the following
+          `gen_ai.response.status_code` values SHOULD be treated as errors:
+
+          - `failed` and `refusal`.
+          - `cancelled` when reported by the provider or framework, or caused by an
+            exception (not when a streaming response is not read to the end by the
+            caller without an error).
+
+          If a framework signals a limit (`limit_reached`) as an error (for example,
+          by raising an exception such as OpenAI Agents SDK `MaxTurnsExceeded`, Google
+          ADK `LlmCallsLimitExceededError`, or LangGraph `GraphRecursionError`, or by
+          returning an explicit error flag such as Claude Agent SDK `is_error=true`
+          with `subtype=error_max_turns`), instrumentations SHOULD record it as an
+          error while setting `gen_ai.response.status_code` to `limit_reached`. If a
+          limit is returned without an error signal, it SHOULD NOT be treated as an
+          error.
+
+          Framework control-flow exceptions used to signal `input_required` or
+          `handoff` (for example, LangGraph `GraphInterrupt`) SHOULD NOT be treated
+          as errors.
+
+          `error.type` SHOULD be set to the first applicable value from the following list:
+
+          - The error code returned by the GenAI provider, agent service, or framework
+            (including `gen_ai.response.status_reason` when the status indicates an error).
+          - The canonical name of the exception that occurred.
+          - `gen_ai.response.status_code` when the status indicates an error.
+          - Another low-cardinality error identifier.
+
+          Instrumentations SHOULD document the list of errors they report.
+
   - id: attributes.gen_ai.execute_tool.error
     visibility: internal
     attributes:
