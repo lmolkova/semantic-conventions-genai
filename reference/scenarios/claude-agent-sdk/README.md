@@ -8,6 +8,7 @@ happens inside the CLI subprocess and is not observable in-process.
 
 | Operation | Should be instrumented here | Status |
 | --- | --- | --- |
+| trajectory start | Yes, for a new session, fork or subagent | ✅ Implemented |
 | invoke_agent | Yes — `query()` drives the Claude Code agent loop (tools, multiple turns) | ❌ Not implemented (the scenario models the run as `chat`) |
 | inference (`chat`) | Yes — owns the model call across the CLI subprocess | ✅ Implemented |
 | execute_tool | No — runs inside the Claude CLI subprocess | ✅ Correctly not emitted |

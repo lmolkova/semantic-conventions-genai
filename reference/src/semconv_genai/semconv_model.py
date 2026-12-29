@@ -60,6 +60,7 @@ _EVENTS = {
     "gen_ai.client.realtime_session.ended": "Realtime Session Ended",
     "gen_ai.execute_tool.exception": "Execute Tool Exception",
     "gen_ai.invoke_agent.exception": "Invoke Agent Exception",
+    "gen_ai.trajectory.started": "Trajectory Started",
 }
 
 # Client duration and token usage describe individual calls, unlike the

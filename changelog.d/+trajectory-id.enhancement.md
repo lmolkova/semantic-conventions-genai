@@ -1,0 +1,1 @@
+Add `gen_ai.trajectory.id` and `gen_ai.trajectory.root_id` to correlate agent, inference, tool, planning and A2A spans across turns and propagate both IDs in-process. Record `gen_ai.trajectory.parent_id` on the new `gen_ai.trajectory.started` event.

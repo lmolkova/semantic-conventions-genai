@@ -30,7 +30,7 @@ target's SDK turn begins. Each agent's turn has its own `invoke_agent` span.
 
 | Operation | Should be instrumented here | Status |
 | --- | --- | --- |
-| inference (`chat`) spans and events | No - delegates to the `openai` client | ✅ Correctly not emitted |
+| inference (`chat`) spans | The wrapped `openai` client reads trajectory IDs from context during delegation | ✅ Implemented |
 | inference metrics (client layer) | Exception - wrapped `openai` client records `gen_ai.client.inference.*` metrics to exercise in-process `gen_ai.agent.name` propagation | ✅ Implemented |
 | invoke_agent (internal) | Yes — each agent that `Runner.run` executes | ✅ Implemented |
 | invoke_runner | Yes — `Runner.run` is the SDK entrypoint | ✅ Implemented |

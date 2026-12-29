@@ -55,6 +55,7 @@ attribute_groups:
       - ref: gen_ai.conversation.id
         requirement_level:
           conditionally_required: If and only if the instrumented library has one readily available, or the user application provides one through OpenTelemetry context or library-specific mechanisms.
+      - ref_group: attributes.gen_ai.trajectory
       - ref: gen_ai.data_source.id
         requirement_level:
           conditionally_required: If applicable.
@@ -212,6 +213,7 @@ attribute_groups:
       - ref: gen_ai.conversation.id
         requirement_level:
           conditionally_required: If and only if the instrumented library has one readily available, or the user application provides one through OpenTelemetry context or library-specific mechanisms.
+      - ref_group: attributes.gen_ai.trajectory
       - ref: gen_ai.conversation.compacted
         requirement_level:
           recommended: When available.
@@ -761,6 +763,7 @@ spans:
         operation: gen_ai.client.create_agent
     attributes:
       - ref_group: attributes.gen_ai.common
+      - ref_group: attributes.gen_ai.trajectory
       - ref_group: attributes.gen_ai.address_and_port
       - ref_group: attributes.gen_ai.error
       - ref: gen_ai.provider.name
@@ -1046,6 +1049,7 @@ spans:
       - ref: gen_ai.conversation.id
         requirement_level:
           conditionally_required: If available.
+      - ref_group: attributes.gen_ai.trajectory
       - ref: gen_ai.tool.call.arguments
         requirement_level: opt_in
       - ref: gen_ai.tool.call.arguments_ref
@@ -1088,6 +1092,7 @@ spans:
       - "gen_ai.main_agent"
     attributes:
       - ref_group: attributes.gen_ai.error
+      - ref_group: attributes.gen_ai.trajectory
       - ref: gen_ai.operation.name
         annotations:
           markdown:

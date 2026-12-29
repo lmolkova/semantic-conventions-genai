@@ -14,6 +14,8 @@
 | Attribute | Supporting Libraries |
 | --- | --- |
 | exception.stacktrace | [aws-bedrock-agent], [azure-ai-foundry] |
+| gen_ai.trajectory.id | (none) |
+| gen_ai.trajectory.root_id | (none) |
 
 [aws-bedrock-agent]: ../scenarios/aws-bedrock-agent/scenario.py
 [azure-ai-foundry]: ../scenarios/azure-ai-foundry/scenario.py

@@ -3,6 +3,7 @@ attribute_groups:
   - id: a2a.agent.attributes
     visibility: internal
     attributes:
+      - ref_group: attributes.gen_ai.trajectory
       - ref: gen_ai.agent.name
         brief: Human-readable name of the A2A agent, as declared in its Agent Card.
         note: ""

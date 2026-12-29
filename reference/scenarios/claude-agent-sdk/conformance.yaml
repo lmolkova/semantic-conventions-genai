@@ -30,3 +30,14 @@ scenarios:
           attributes:
             gen_ai.operation.name: text_completion
           type: gen_ai.client.inference
+  trajectory:
+    run: uv run --frozen --python 3.12 --project . python trajectory.py
+    spans: []
+    events:
+      - gen_ai.trajectory.started
+    expected_violations:
+      - id: entity_required_attribute_not_present
+        context:
+          attribute_key: gen_ai.main_agent.id
+          entity_type: gen_ai.main_agent
+        reason: The CLI exposes session and worker IDs but no stable main agent resource ID.

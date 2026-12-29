@@ -21,6 +21,8 @@
 | --- | --- |
 | gen_ai.evaluation.explanation | [azure-ai-evaluation], [deepeval] |
 | gen_ai.response.id | (none) |
+| gen_ai.trajectory.id | (none) |
+| gen_ai.trajectory.root_id | (none) |
 
 [azure-ai-evaluation]: ../scenarios/azure-ai-evaluation/scenario.py
 [deepeval]: ../scenarios/deepeval/scenario.py

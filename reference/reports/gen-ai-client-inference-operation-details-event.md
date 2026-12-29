@@ -44,6 +44,8 @@
 | gen_ai.response.id | [anthropic], [azure-ai-inference], [cohere], [dspy], [google-genai], [groq], [litellm], [mistralai], [openai], [vertexai] |
 | gen_ai.response.model | [anthropic], [azure-ai-inference], [dspy], [google-genai], [groq], [litellm], [mistralai], [openai], [vertexai] |
 | gen_ai.response.time_to_first_chunk | [anthropic] |
+| gen_ai.trajectory.id | (none) |
+| gen_ai.trajectory.root_id | (none) |
 | gen_ai.usage.audio.cache_read.input_tokens | [google-genai], [vertexai] |
 | gen_ai.usage.audio.input_tokens | [google-genai], [openai], [vertexai] |
 | gen_ai.usage.audio.output_tokens | [google-genai], [openai] |

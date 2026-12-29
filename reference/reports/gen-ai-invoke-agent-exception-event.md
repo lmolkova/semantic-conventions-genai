@@ -14,5 +14,7 @@
 | Attribute | Supporting Libraries |
 | --- | --- |
 | exception.stacktrace | [openai-agents] |
+| gen_ai.trajectory.id | (none) |
+| gen_ai.trajectory.root_id | (none) |
 
 [openai-agents]: ../scenarios/openai-agents/scenario.py

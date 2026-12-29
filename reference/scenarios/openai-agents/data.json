@@ -1,5 +1,20 @@
 {
   "spans": {
+    "gen_ai.client.inference": [
+      "gen_ai.operation.name",
+      "gen_ai.provider.name",
+      "gen_ai.request.model",
+      "gen_ai.response.finish_reasons",
+      "gen_ai.response.id",
+      "gen_ai.response.model",
+      "gen_ai.trajectory.id",
+      "gen_ai.trajectory.root_id",
+      "gen_ai.usage.input_tokens",
+      "gen_ai.usage.output_tokens",
+      "openai.api.type",
+      "server.address",
+      "server.port"
+    ],
     "gen_ai.execute_tool": [
       "error.type",
       "gen_ai.agent.name",
@@ -10,6 +25,8 @@
       "gen_ai.tool.description",
       "gen_ai.tool.name",
       "gen_ai.tool.type",
+      "gen_ai.trajectory.id",
+      "gen_ai.trajectory.root_id",
       "gen_ai.transfer.mode",
       "gen_ai.transfer.target.name",
       "process.executable.name",
@@ -20,6 +37,7 @@
       "error.type",
       "gen_ai.agent.invocation.root",
       "gen_ai.agent.name",
+      "gen_ai.conversation.id",
       "gen_ai.input.messages",
       "gen_ai.operation.name",
       "gen_ai.output.messages",
@@ -27,6 +45,8 @@
       "gen_ai.response.finish_reasons",
       "gen_ai.system_instructions",
       "gen_ai.tool.definitions",
+      "gen_ai.trajectory.id",
+      "gen_ai.trajectory.root_id",
       "gen_ai.usage.input_tokens",
       "gen_ai.usage.output_tokens"
     ]

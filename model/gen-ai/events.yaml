@@ -3,6 +3,7 @@ attribute_groups:
   - id: attributes.gen_ai.exception
     visibility: internal
     attributes:
+      - ref_group: attributes.gen_ai.trajectory
       - ref: exception.type
         requirement_level:
           conditionally_required: If `exception.message` is not set, recommended otherwise.
@@ -12,6 +13,48 @@ attribute_groups:
       - ref: exception.stacktrace
 
 events:
+  - name: gen_ai.trajectory.started
+    requirement_level: recommended
+    brief: Recorded when the first invocation on a trajectory begins.
+    note: |
+      Instrumentations for agent frameworks and harnesses SHOULD emit this event
+      once per trajectory, before the first inference or tool call, with severity
+      INFO (severity number 9).
+
+      Emit a new event when a subagent or fork begins executing.
+      Creating an empty session, resuming an existing trajectory or starting
+      a follow-up turn does not start a new trajectory.
+
+      The `gen_ai.agent.*` attributes describe the agent that begins the
+      trajectory. For a subagent, record the subagent's attributes.
+    stability: development
+    entity_associations:
+      - "gen_ai.main_agent"
+    attributes:
+      - ref: gen_ai.trajectory.id
+        requirement_level: required
+      - ref: gen_ai.trajectory.root_id
+        requirement_level:
+          recommended: If available.
+      - ref: gen_ai.trajectory.parent_id
+        requirement_level:
+          recommended: If the trajectory has a parent and its ID is available.
+      - ref: gen_ai.conversation.id
+        requirement_level:
+          recommended: If available.
+      - ref: gen_ai.agent.name
+        requirement_level:
+          recommended: If available.
+      - ref: gen_ai.agent.id
+        requirement_level:
+          recommended: If the hosted agent has a stable identifier.
+      - ref: gen_ai.agent.version
+        requirement_level:
+          recommended: If available.
+      - ref: gen_ai.agent.description
+        requirement_level:
+          recommended: If available.
+
   - name: gen_ai.client.realtime_session.started
     brief: >
       Recorded when a realtime, bidirectional streaming session (such as OpenAI Realtime
@@ -97,6 +140,7 @@ events:
         operation: gen_ai.evaluation
     attributes:
       - ref_group: attributes.gen_ai.error
+      - ref_group: attributes.gen_ai.trajectory
       - ref: gen_ai.evaluation.name
         requirement_level: required
       - ref: gen_ai.evaluation.score.value

@@ -24,6 +24,8 @@
 
 | Attribute | Supporting Libraries |
 | --- | --- |
+| gen_ai.trajectory.id | (none) |
+| gen_ai.trajectory.root_id | (none) |
 | server.address | [anthropic], [aws-bedrock-agent], [azure-ai-foundry], [google-genai], [mistralai], [openai-assistants] |
 
 ## Opt-In

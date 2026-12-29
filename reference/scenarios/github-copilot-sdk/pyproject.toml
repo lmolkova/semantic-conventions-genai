@@ -1,0 +1,14 @@
+[project]
+name = "github-copilot-sdk-reference-test"
+version = "0.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "github-copilot-sdk==1.0.35",
+    "genai-reference-shared",
+]
+
+[tool.uv.sources]
+genai-reference-shared = { path = "../../shared", editable = true }
+
+[tool.uv]
+package = false

@@ -32,16 +32,16 @@ Run `uv run update-reports` to regenerate.
 | [MCP Server](reports/mcp-server-span.md) | mcp |
 | [Create Agent](reports/create-agent-span.md) | anthropic, aws-bedrock-agent, azure-ai-foundry, google-genai, mistralai, openai-assistants |
 | [Invoke Agent Client](reports/invoke-agent-client-span.md) | aws-bedrock-agent, azure-ai-foundry, google-genai, openai-assistants |
-| [Invoke Agent Internal](reports/invoke-agent-internal-span.md) | adk_a2a, agent-framework, autogen, crewai, google-adk, langchain, openai-agents, pydantic-ai |
+| [Invoke Agent Internal](reports/invoke-agent-internal-span.md) | adk_a2a, agent-framework, autogen, crewai, github-copilot-sdk, google-adk, langchain, openai-agents, pydantic-ai |
 | [Plan](reports/plan-span.md) | crewai, langchain |
-| [Inference](reports/inference-span.md) | anthropic, aws-bedrock, azure-ai-inference, azure-openai, claude-agent-sdk, cohere, dspy, google-genai, groq, litellm, mistralai, openai, vertexai |
+| [Inference](reports/inference-span.md) | anthropic, aws-bedrock, azure-ai-inference, azure-openai, claude-agent-sdk, cohere, dspy, github-copilot-sdk, google-genai, groq, litellm, mistralai, openai, openai-agents, vertexai |
 | [Realtime Inference](reports/realtime-inference-span.md) | google-genai, openai |
 | [User Speech](reports/user-speech-span.md) | google-genai, openai |
 | [Embeddings](reports/embeddings-span.md) | aws-bedrock, azure-ai-inference, azure-openai, cohere, google-genai, litellm, mistralai, openai |
 | [Retrieval](reports/retrieval-span.md) | haystack, langchain, llamaindex |
 | [Fetch Response](reports/fetch-response-span.md) | openai |
 | [Memory](reports/memory-span.md) | aws-bedrock-agentcore |
-| [Execute Tool](reports/execute-tool-span.md) | agent-framework, anthropic, autogen, crewai, google-adk, google-genai, langchain, llamaindex, openai-agents, pydantic-ai, vertexai |
+| [Execute Tool](reports/execute-tool-span.md) | agent-framework, anthropic, autogen, crewai, github-copilot-sdk, google-adk, google-genai, langchain, llamaindex, openai-agents, pydantic-ai, vertexai |
 
 ### Events
 
@@ -57,6 +57,7 @@ Run `uv run update-reports` to regenerate.
 | [Evaluation Result](reports/gen-ai-evaluation-result-event.md) | azure-ai-evaluation, deepeval, dspy |
 | [Execute Tool Exception](reports/gen-ai-execute-tool-exception-event.md) | langchain, openai-agents |
 | [Invoke Agent Exception](reports/gen-ai-invoke-agent-exception-event.md) | openai-agents |
+| [Trajectory Started](reports/gen-ai-trajectory-started-event.md) | claude-agent-sdk, github-copilot-sdk |
 
 ### Entities
 

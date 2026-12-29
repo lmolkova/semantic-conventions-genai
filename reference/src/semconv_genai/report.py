@@ -100,6 +100,7 @@ SEMCONV_DOC_LINKS: dict[str, str] = {
     "gen_ai.evaluation.result": "../../docs/gen-ai/registry/events/gen_ai.evaluation.result.md",
     "gen_ai.execute_tool.exception": "../../docs/gen-ai/registry/events/gen_ai.execute_tool.exception.md",
     "gen_ai.invoke_agent.exception": "../../docs/gen-ai/registry/events/gen_ai.invoke_agent.exception.md",
+    "gen_ai.trajectory.started": "../../docs/gen-ai/registry/events/gen_ai.trajectory.started.md",
     "gen_ai.main_agent": "../../docs/gen-ai/registry/entities/gen_ai.main_agent.md",
     "gen_ai.client.inference.usage.input_tokens": "../../docs/gen-ai/registry/metrics/gen_ai.client.inference.usage.input_tokens.md",
     "gen_ai.client.inference.usage.output_tokens": "../../docs/gen-ai/registry/metrics/gen_ai.client.inference.usage.output_tokens.md",
@@ -147,8 +148,14 @@ def _supporting_libraries(
     return [entry for entry in entries if by_signal(entry).get(type_key, {}).get(attr_name) == "present"]
 
 
-def _scenario_reference_path(scenario: str, output_dir: Path) -> str:
-    scenario_path = SCENARIOS_DIR / scenario / "scenario.py"
+SCENARIO_SOURCE_FILES = {
+    ("claude-agent-sdk", "gen_ai.trajectory.started"): "trajectory.py",
+}
+
+
+def _scenario_reference_path(scenario: str, type_key: str, output_dir: Path) -> str:
+    filename = SCENARIO_SOURCE_FILES.get((scenario, type_key), "scenario.py")
+    scenario_path = SCENARIOS_DIR / scenario / filename
     return Path(os.path.relpath(scenario_path, output_dir)).as_posix()
 
 
@@ -184,12 +191,12 @@ def _supporting_library_refs(
     return ", ".join(references)
 
 
-def _link_reference_block(references: set[tuple[str, str]], output_dir: Path) -> list[str]:
+def _link_reference_block(references: set[tuple[str, str]], type_key: str, output_dir: Path) -> list[str]:
     """Return scenario-specific link-reference definitions."""
     if not references:
         return []
     return [
-        f"[{_reference_key(library, scenario)}]: {_scenario_reference_path(scenario, output_dir)}"
+        f"[{_reference_key(library, scenario)}]: {_scenario_reference_path(scenario, type_key, output_dir)}"
         for library, scenario in sorted(references)
     ]
 
@@ -240,7 +247,7 @@ def _render_signal_section(
             lines.append(f"| {_table_escape(attr_name)} | {library_refs} |")
         lines.append("")
 
-    ref_lines = _link_reference_block(used_references, output_dir)
+    ref_lines = _link_reference_block(used_references, type_key, output_dir)
     if ref_lines:
         lines.extend(ref_lines)
         lines.append("")

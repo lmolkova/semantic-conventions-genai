@@ -27,6 +27,8 @@
 | --- | --- |
 | a2a.message.reference_task_ids | [a2a-python] |
 | a2a.protocol.version | [a2a-python] |
+| gen_ai.trajectory.id | (none) |
+| gen_ai.trajectory.root_id | (none) |
 | server.address | [a2a-python] |
 | server.port | [a2a-python] |
 

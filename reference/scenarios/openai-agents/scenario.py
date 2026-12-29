@@ -10,13 +10,14 @@ import asyncio
 import json
 import os
 import posixpath
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from contextvars import ContextVar
 from time import perf_counter, perf_counter_ns, time_ns
 from unittest.mock import patch
+from uuid import uuid4
 
 import openai
-from agents import Agent, ModelSettings, RunConfig, Runner, function_tool
+from agents import Agent, ModelSettings, RunConfig, Runner, SQLiteSession, function_tool
 from agents.exceptions import MaxTurnsExceeded, ModelBehaviorError
 from agents.models.openai_chatcompletions import OpenAIChatCompletionsModel
 from agents.models.openai_responses import OpenAIResponsesModel
@@ -27,7 +28,7 @@ from opentelemetry import trace
 from opentelemetry._logs import SeverityNumber
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
-from opentelemetry.trace import StatusCode
+from opentelemetry.trace import SpanKind, StatusCode
 from reference_shared import (
     deserialize_tool_result,
     flush_and_shutdown,
@@ -48,6 +49,7 @@ _reference_tracer = reference_tracer()
 _reference_meter = reference_meter()
 
 _AGENT_NAME_KEY = otel_context.create_key("gen_ai.agent.name")
+_TRAJECTORY_KEY = otel_context.create_key("gen_ai.trajectory")
 _DURATION_BUCKETS = [0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60]
 _TOKEN_USAGE_BUCKETS = [
     1,
@@ -130,9 +132,10 @@ _reasoning_output_tokens = _reference_meter.create_counter(
 
 
 @contextmanager
-def _agent_context(agent_name: str | None):
-    """Propagate the name of the agent performing the operation in OTel context."""
-    token = otel_context.attach(otel_context.set_value(_AGENT_NAME_KEY, agent_name or None))
+def _agent_context(agent_name: str | None, trajectory: dict[str, str] | None = None):
+    """Scope the agent name and trajectory to the operations the agent performs."""
+    context = otel_context.set_value(_AGENT_NAME_KEY, agent_name or None)
+    token = otel_context.attach(otel_context.set_value(_TRAJECTORY_KEY, trajectory, context))
     try:
         yield
     finally:
@@ -645,7 +648,7 @@ async def run_agent_error_reference():
         raise AssertionError("Expected the SDK to enforce the agent turn limit")
 
 
-async def run_agent_as_tool_delegation():
+async def run_agent_as_tool_delegation(span_exporter):
     """Delegation: a caller agent invokes another agent exposed via `Agent.as_tool`.
 
     `Agent.as_tool()` runs the target agent as a function tool and returns its
@@ -663,9 +666,11 @@ async def run_agent_as_tool_delegation():
         instructions="You report the weather.",
         model=model,
     )
+    specialist_session = SQLiteSession(str(uuid4()))
     weather_tool = specialist.as_tool(
         tool_name="weather-specialist",
         tool_description="Delegate weather questions to the weather specialist agent.",
+        session=specialist_session,
     )
 
     original_on_invoke_tool = weather_tool.on_invoke_tool
@@ -686,6 +691,7 @@ async def run_agent_as_tool_delegation():
             "gen_ai.tool.name": weather_tool.name,
             "gen_ai.tool.type": "function",
             **transfer_attributes,
+            **otel_context.get_value(_TRAJECTORY_KEY),
         }
         with _tool_span(f"execute_tool {weather_tool.name}", tool_span_attributes) as tool_span:
             tool_span.set_attribute("gen_ai.tool.call.id", tool_context.tool_call_id)
@@ -699,17 +705,43 @@ async def run_agent_as_tool_delegation():
     original_agent_run = AgentRunner.run
 
     async def _capture_create(*args, **kwargs):
-        response = await original_create(*args, **kwargs)
+        host, port = mock_server_host_port(str(client.base_url))
+        attributes = {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "openai",
+            "openai.api.type": "chat_completions",
+            "gen_ai.request.model": kwargs["model"],
+            "server.address": host,
+            "server.port": port,
+            **otel_context.get_value(_TRAJECTORY_KEY),
+        }
+        with _reference_tracer.start_as_current_span(
+            f"chat {kwargs['model']}", kind=SpanKind.CLIENT, attributes=attributes
+        ) as span:
+            response = await original_create(*args, **kwargs)
+            span.set_attribute("gen_ai.response.id", response.id)
+            span.set_attribute("gen_ai.response.model", response.model)
+            span.set_attribute("gen_ai.response.finish_reasons", [choice.finish_reason for choice in response.choices])
+            span.set_attributes(_extract_chat_usage(response.usage))
         responses = model_responses.get()
         if responses is not None:
             responses.append(response)
         return response
 
     async def _traced_agent_run(runner, starting_agent, input, **kwargs):
+        # Each agent in this delegation has its own session.
+        session_id = kwargs["session"].session_id
+        parent = otel_context.get_value(_TRAJECTORY_KEY)
+        trajectory = {
+            "gen_ai.trajectory.id": session_id,
+            "gen_ai.trajectory.root_id": parent["gen_ai.trajectory.root_id"] if parent else session_id,
+        }
         agent_span_attributes = {
             "gen_ai.operation.name": "invoke_agent",
             "gen_ai.request.model": starting_agent.model.model,
             "gen_ai.agent.name": starting_agent.name,
+            "gen_ai.conversation.id": session_id,
+            **trajectory,
         }
         if is_root_invocation():
             agent_span_attributes["gen_ai.agent.invocation.root"] = True
@@ -717,7 +749,7 @@ async def run_agent_as_tool_delegation():
             _reference_tracer.start_as_current_span(
                 f"invoke_agent {starting_agent.name}", attributes=agent_span_attributes, record_exception=False
             ) as agent_span,
-            _agent_context(starting_agent.name),
+            _agent_context(starting_agent.name, trajectory),
         ):
             try:
                 agent_span.set_attribute(
@@ -780,13 +812,30 @@ async def run_agent_as_tool_delegation():
     input_text = "What's the weather in Seattle?"
 
     print("  [delegation] agent-as-tool via Agent.as_tool (reference implementation)")
+    first_span = len(span_exporter.get_finished_spans())
     with (
+        closing(SQLiteSession(str(uuid4()))) as caller_session,
+        closing(specialist_session),
         patch.object(weather_tool, "on_invoke_tool", _traced_on_invoke_tool),
         patch.object(AgentRunner, "run", _traced_agent_run),
         patch.object(client.chat.completions, "create", _capture_create),
     ):
-        result = await Runner.run(caller, input_text)
+        result = await Runner.run(caller, input_text, session=caller_session)
+    assert otel_context.get_value(_TRAJECTORY_KEY) is None
     assert recorded_agents == ["assistant", "weather-specialist", "assistant"], recorded_agents
+    caller_id = caller_session.session_id
+    child_id = specialist_session.session_id
+    spans = span_exporter.get_finished_spans()[first_span:]
+    assert child_id != caller_id
+    assert all(span.attributes["gen_ai.trajectory.root_id"] == caller_id for span in spans)
+    assert [(span.attributes["gen_ai.operation.name"], span.attributes["gen_ai.trajectory.id"]) for span in spans] == [
+        ("chat", caller_id),
+        ("chat", child_id),
+        ("invoke_agent", child_id),
+        ("execute_tool", caller_id),
+        ("chat", caller_id),
+        ("invoke_agent", caller_id),
+    ]
     print(f"    -> {str(result.final_output)[:60]}")
 
 
@@ -1068,7 +1117,7 @@ def main():
         asyncio.run(run_agent())
         asyncio.run(run_tool_error_reference())
         asyncio.run(run_agent_error_reference())
-        asyncio.run(run_agent_as_tool_delegation())
+        asyncio.run(run_agent_as_tool_delegation(span_exporter))
         asyncio.run(run_command_execution())
         asyncio.run(run_runner())
         asyncio.run(run_agent_responses_and_streaming())

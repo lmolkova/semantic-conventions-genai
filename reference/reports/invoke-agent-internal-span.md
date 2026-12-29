@@ -6,26 +6,28 @@
 
 | Attribute | Supporting Libraries |
 | --- | --- |
-| gen_ai.operation.name | [adk_a2a], [agent-framework], [autogen], [crewai], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
+| gen_ai.operation.name | [adk_a2a], [agent-framework], [autogen], [crewai], [github-copilot-sdk], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
 
 ## Conditionally Required
 
 | Attribute | Supporting Libraries |
 | --- | --- |
-| gen_ai.agent.description | [adk_a2a], [agent-framework], [autogen], [google-adk] |
-| gen_ai.agent.invocation.root | [adk_a2a], [agent-framework], [google-adk], [langchain], [openai-agents] |
-| gen_ai.agent.name | [adk_a2a], [agent-framework], [autogen], [crewai], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
-| gen_ai.conversation.id | [adk_a2a], [google-adk] |
+| gen_ai.agent.description | [adk_a2a], [agent-framework], [autogen], [github-copilot-sdk], [google-adk] |
+| gen_ai.agent.invocation.root | [adk_a2a], [agent-framework], [github-copilot-sdk], [google-adk], [langchain], [openai-agents] |
+| gen_ai.agent.name | [adk_a2a], [agent-framework], [autogen], [crewai], [github-copilot-sdk], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
+| gen_ai.conversation.id | [adk_a2a], [github-copilot-sdk], [google-adk], [openai-agents] |
 | gen_ai.data_source.id | (none) |
 
 ## Recommended
 
 | Attribute | Supporting Libraries |
 | --- | --- |
-| gen_ai.request.model | [adk_a2a], [agent-framework], [autogen], [crewai], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
-| gen_ai.response.finish_reasons | [adk_a2a], [agent-framework], [autogen], [crewai], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
-| gen_ai.usage.input_tokens | [adk_a2a], [agent-framework], [autogen], [crewai], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
-| gen_ai.usage.output_tokens | [adk_a2a], [agent-framework], [autogen], [crewai], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
+| gen_ai.request.model | [adk_a2a], [agent-framework], [autogen], [crewai], [github-copilot-sdk], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
+| gen_ai.response.finish_reasons | [adk_a2a], [agent-framework], [autogen], [crewai], [github-copilot-sdk], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
+| gen_ai.trajectory.id | [github-copilot-sdk], [openai-agents] |
+| gen_ai.trajectory.root_id | [github-copilot-sdk], [openai-agents] |
+| gen_ai.usage.input_tokens | [adk_a2a], [agent-framework], [autogen], [crewai], [github-copilot-sdk], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
+| gen_ai.usage.output_tokens | [adk_a2a], [agent-framework], [autogen], [crewai], [github-copilot-sdk], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
 
 ## Opt-In
 
@@ -44,6 +46,7 @@
 [agent-framework]: ../scenarios/agent-framework/scenario.py
 [autogen]: ../scenarios/autogen/scenario.py
 [crewai]: ../scenarios/crewai/scenario.py
+[github-copilot-sdk]: ../scenarios/github-copilot-sdk/scenario.py
 [google-adk]: ../scenarios/google-adk/scenario.py
 [langchain]: ../scenarios/langchain/scenario.py
 [openai-agents]: ../scenarios/openai-agents/scenario.py

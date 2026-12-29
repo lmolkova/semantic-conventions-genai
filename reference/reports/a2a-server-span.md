@@ -29,6 +29,8 @@
 | a2a.protocol.version | [a2a-python] |
 | client.address | [a2a-python] |
 | client.port | [a2a-python] |
+| gen_ai.trajectory.id | (none) |
+| gen_ai.trajectory.root_id | (none) |
 | server.address | [a2a-python] |
 | server.port | [a2a-python] |
 

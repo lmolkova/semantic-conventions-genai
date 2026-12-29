@@ -494,6 +494,71 @@ attributes:
       `audio` and 200 as `unknown`.
     examples: ['text', 'image', 'audio']
     stability: development
+  - key: gen_ai.trajectory.id
+    type: string
+    brief: The unique identifier for the execution path an agent follows across turns.
+    note: |
+      A trajectory includes the agent's model calls, tool calls and tool results.
+      It can span multiple invocations and traces. See [ATIF v2.0 trajectories](https://github.com/harbor-framework/atif/blob/8fae085020bd737a3fc712cfbcae032cb8433c49/spec/v2.0/SPEC.md#L289-L301).
+
+      Instrumentations for agent frameworks and harnesses SHOULD select a
+      trajectory ID that meets the following criteria. They MAY synthesize
+      the ID from identifiers available at runtime.
+
+      - Follow-up turns on the same path keep the same ID across agent invocations.
+      - Tool calls and their results share the calling agent's trajectory ID.
+      - Each subagent gets its own ID, even when it shares `gen_ai.conversation.id`
+        with its parent.
+      - Each fork gets a new ID. The original path keeps its ID.
+
+      Instrumentations MAY assign distinct IDs to parallel candidates or to
+      a new attempt after a rewind.
+
+      Instrumentations SHOULD record the ID when available at runtime.
+      A post-processing pipeline MAY populate a missing ID when the recorded
+      telemetry identifies the path unambiguously.
+
+      The following harness identifiers can serve as trajectory IDs.
+
+      - Codex [`thread.id`](https://learn.chatgpt.com/docs/app-server#start-or-resume-a-thread)
+      - OpenCode [`Session.id`](https://opencode.ai/docs/build/api#schema-Session.Info)
+        with a new ID for each [fork](https://opencode.ai/docs/build/api#session.fork)
+      - Antigravity CLI [`conversationId`](https://antigravity.google/docs/hooks/#common-input-fields),
+        which changes on [fork](https://antigravity.google/docs/cli/conversations/#branching-with-fork)
+      - Claude Code [`session_id`](https://code.claude.com/docs/en/agent-sdk/sessions#continue-resume-and-fork) for the main agent,
+        combined with [`agent_id`](https://code.claude.com/docs/en/hooks#common-input-fields) for a subagent
+      - GitHub Copilot CLI [`sessionId`](https://docs.github.com/en/copilot/how-tos/copilot-sdk/features/session-persistence#how-sessions-work) for the main agent,
+        combined with [`agentId`](https://docs.github.com/en/copilot/reference/hooks-reference#hook-event-input-payloads) for a subagent.
+        Copilot assigns a new `agentId` each time it spawns a subagent, even
+        if the agent name is the same. Follow-up messages to that subagent
+        keep the same `agentId`.
+    examples: ['01953a3c-cdba-7a82-9d6d-36952472da80']
+    stability: development
+  - key: gen_ai.trajectory.root_id
+    type: string
+    brief: The identifier of the first trajectory in a tree of related trajectories.
+    note: |
+      Instrumentations SHOULD set this attribute to `gen_ai.trajectory.id` on
+      the root trajectory and propagate the same value to all descendants,
+      including subagents and forks. If the root is unknown, leave it unset.
+
+      For example, Codex exposes [`thread.sessionId`](https://learn.chatgpt.com/docs/app-server#start-or-resume-a-thread)
+      and Antigravity CLI exposes [`rootConversationId`](https://antigravity.google/docs/hooks/#common-input-fields)
+      for their respective session trees.
+    examples: ['01953a3c-cdba-7a82-9d6d-36952472da80']
+    stability: development
+  - key: gen_ai.trajectory.parent_id
+    type: string
+    brief: The identifier of the current trajectory's immediate parent.
+    note: |
+      For a subagent, use the caller's `gen_ai.trajectory.id` at the time of delegation.
+      For a fork, use the ID of the trajectory that was forked.
+      Instrumentations SHOULD record this attribute on `gen_ai.trajectory.started`
+      when the parent is known and omit it on the root trajectory.
+
+      For example, Codex exposes [`parentThreadId` for a subagent and `forkedFromId` for a fork](https://github.com/openai/codex/blob/cfbdbdcc4a6308425c91e70d30fca332f1bdd530/codex-rs/app-server-protocol/schema/typescript/v2/Thread.ts#L19-L26).
+    examples: ['01953a3d-19bc-7dc9-8025-dbf42bc3c68c']
+    stability: development
   - key: gen_ai.conversation.id
     type: string
     brief: The unique identifier for a conversation (session, thread), used to store and correlate messages within this conversation.

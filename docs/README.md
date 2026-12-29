@@ -105,12 +105,20 @@ Agent instrumentations SHOULD use this API to set `gen_ai.agent.name` to the
 agent's name, or clear it when the agent has no name, for operations performed
 by that agent.
 
+Agent instrumentations SHOULD set `gen_ai.trajectory.id` and
+`gen_ai.trajectory.root_id` in Context when available. Nested inference and
+tool calls use the active trajectory's IDs. For a subagent or fork, set the
+new trajectory ID in the child's Context and keep the root ID. Restore the
+caller's Context when the child returns.
+
 Instrumentations SHOULD NOT propagate attributes not listed here.
 Instrumentations SHOULD NOT use these attributes on signals that don't reference them
 explicitly.
 
 * [`gen_ai.agent.name`](/docs/gen-ai/registry/README.md#gen-ai-agent-name)
 * [`gen_ai.conversation.id`](/docs/gen-ai/registry/README.md#gen-ai-conversation-id)
+* [`gen_ai.trajectory.id`](/docs/gen-ai/registry/README.md#gen-ai-trajectory-id)
+* [`gen_ai.trajectory.root_id`](/docs/gen-ai/registry/README.md#gen-ai-trajectory-root-id)
 
 ## Capturing instructions, inputs, and outputs
 

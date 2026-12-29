@@ -69,6 +69,18 @@ attribute_groups:
         requirement_level:
           conditionally_required: If `server.address` is set.
 
+  - id: attributes.gen_ai.trajectory
+    visibility: internal
+    attributes:
+      - ref: gen_ai.trajectory.id
+        note: ""
+        requirement_level:
+          recommended: When available.
+      - ref: gen_ai.trajectory.root_id
+        note: ""
+        requirement_level:
+          recommended: When available.
+
   - id: attributes.gen_ai.invoked_agent
     visibility: internal
     attributes:

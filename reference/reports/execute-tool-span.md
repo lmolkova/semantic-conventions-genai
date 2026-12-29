@@ -6,23 +6,25 @@
 
 | Attribute | Supporting Libraries |
 | --- | --- |
-| gen_ai.operation.name | [agent-framework], [anthropic], [autogen], [crewai], [google-adk], [google-genai], [langchain], [llamaindex], [openai-agents], [pydantic-ai], [vertexai] |
-| gen_ai.tool.name | [agent-framework], [anthropic], [autogen], [crewai], [google-adk], [google-genai], [langchain], [llamaindex], [openai-agents], [pydantic-ai], [vertexai] |
+| gen_ai.operation.name | [agent-framework], [anthropic], [autogen], [crewai], [github-copilot-sdk], [google-adk], [google-genai], [langchain], [llamaindex], [openai-agents], [pydantic-ai], [vertexai] |
+| gen_ai.tool.name | [agent-framework], [anthropic], [autogen], [crewai], [github-copilot-sdk], [google-adk], [google-genai], [langchain], [llamaindex], [openai-agents], [pydantic-ai], [vertexai] |
 
 ## Conditionally Required
 
 | Attribute | Supporting Libraries |
 | --- | --- |
 | gen_ai.agent.name | [agent-framework], [google-adk], [langchain], [openai-agents], [pydantic-ai] |
-| gen_ai.conversation.id | [google-adk] |
-| gen_ai.tool.call.id | [agent-framework], [anthropic], [autogen], [google-adk], [google-genai], [langchain], [llamaindex], [openai-agents], [pydantic-ai], [vertexai] |
+| gen_ai.conversation.id | [github-copilot-sdk], [google-adk] |
+| gen_ai.tool.call.id | [agent-framework], [anthropic], [autogen], [github-copilot-sdk], [google-adk], [google-genai], [langchain], [llamaindex], [openai-agents], [pydantic-ai], [vertexai] |
 
 ## Recommended
 
 | Attribute | Supporting Libraries |
 | --- | --- |
 | gen_ai.tool.description | [agent-framework], [anthropic], [autogen], [crewai], [google-adk], [google-genai], [langchain], [llamaindex], [openai-agents], [pydantic-ai], [vertexai] |
-| gen_ai.tool.type | [agent-framework], [anthropic], [autogen], [crewai], [google-adk], [google-genai], [langchain], [llamaindex], [openai-agents], [pydantic-ai], [vertexai] |
+| gen_ai.tool.type | [agent-framework], [anthropic], [autogen], [crewai], [github-copilot-sdk], [google-adk], [google-genai], [langchain], [llamaindex], [openai-agents], [pydantic-ai], [vertexai] |
+| gen_ai.trajectory.id | [github-copilot-sdk], [openai-agents] |
+| gen_ai.trajectory.root_id | [github-copilot-sdk], [openai-agents] |
 
 ## Opt-In
 
@@ -37,6 +39,7 @@
 [anthropic]: ../scenarios/anthropic/scenario.py
 [autogen]: ../scenarios/autogen/scenario.py
 [crewai]: ../scenarios/crewai/scenario.py
+[github-copilot-sdk]: ../scenarios/github-copilot-sdk/scenario.py
 [google-adk]: ../scenarios/google-adk/scenario.py
 [google-genai]: ../scenarios/google-genai/scenario.py
 [langchain]: ../scenarios/langchain/scenario.py

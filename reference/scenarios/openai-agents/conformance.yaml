@@ -46,6 +46,10 @@ scenarios:
     spans:
       - match:
           attributes:
+            gen_ai.operation.name: chat
+          type: gen_ai.client.inference
+      - match:
+          attributes:
             gen_ai.operation.name: invoke_runner
           type: gen_ai.invoke_agent.internal
       - match:
